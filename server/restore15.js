@@ -52,6 +52,9 @@ function restore(source, target) {
         throw Error('Kunci integrasi tidak tersedia');
       if (db.prepare("SELECT 1 FROM sqlite_master WHERE name='v15_codes'").get())
         db.exec('DELETE FROM v15_codes');
+      if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='ih16_queue'").get()){
+        db.exec("UPDATE ih16_queue SET state='failed' WHERE state IN ('queued','sending','retry'); DELETE FROM channels WHERE name LIKE 'setup-%'");
+      }
     } finally {
       db.close();
     }

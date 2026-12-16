@@ -109,7 +109,7 @@ app.get('*', (req,res)=>res.status(404).sendFile(path.join(PUB,'404.html')));
 
 app.use((err, req, res, next) => {
   const status = err.status || 500;
-  if (status >= 500) console.error(err);
+  if(status>=500){require('./core16').failure('http',err);console.error(err.name,err.code||status)}
   res.status(status).json({ error: PROD && status>=500?'Kesalahan server':err.message || 'Kesalahan server' });
 });
 

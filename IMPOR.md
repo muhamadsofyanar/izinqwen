@@ -1,4 +1,4 @@
-# Impor dan ekspor V15
+# Impor dan ekspor V16
 
 Gunakan templates/Template-V15.xlsx atau salah satu dari tujuh CSV UTF-8. Template kosong, baris pertama wajib dipertahankan. Di /pusat#files pilih modul, unggah berkas, lalu konfirmasi setelah memeriksa data. Pilihan format Excel/CSV menentukan format unduhan. Sistem mengambil lembar bernama sesuai modul atau lembar pertama. Untuk memasukkan dua lembar Layanan dan Website sekaligus, gunakan menu impor lama pada Website.
 

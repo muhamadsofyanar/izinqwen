@@ -1,5 +1,6 @@
 'use strict';
 delete process.env.RESTORE_FROM;
+delete process.env.IH_S3_BUCKET;
 const assert = require('node:assert/strict'),
   fs = require('node:fs'),
   path = require('node:path'),

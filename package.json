@@ -1,20 +1,22 @@
 {
   "name": "izinhukum",
-  "version": "15.0.0",
+  "version": "16.0.0",
   "private": true,
-  "description": "Platform manajemen bisnis terintegrasi IzinHukum \u2014 publik, admin, klien, mitra",
+  "description": "Platform manajemen bisnis terintegrasi IzinHukum — publik, admin, klien, mitra",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node server/check15.js && node server/check.js && node server/integration15.js",
+    "test": "node server/check15.js && node server/check.js && node server/integration15.js && node server/check16.js",
     "restore": "node server/restore15.js",
     "backup": "node server/backup12.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1191.0",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "express": "^4.21.2",
     "multer": "^2.0.1",
+    "otpauth": "^9.6.0",
     "pdfkit": "^0.15.2"
   },
   "optionalDependencies": {

@@ -1,0 +1,64 @@
+.theme16 {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font-size: 23px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+@media screen {
+  .ih-dark {
+    color-scheme: dark;
+    background: #101c2c;
+  }
+  .ih-dark body:not(.app),
+  .ih-dark body.app .main,
+  .ih-dark body.app .drawer,
+  .ih-dark body.app .pal-card {
+    background: #111e2e !important;
+    color: #d9e4ef !important;
+  }
+  .ih-dark
+    :is(
+      article,
+      input,
+      select,
+      textarea,
+      .card,
+      .top,
+      .hk-navbar,
+      .tablewrap,
+      table,
+      thead,
+      tbody,
+      tr,
+      td,
+      th,
+      .inp,
+      .panel,
+      .mini .m,
+      .calendar16 div,
+      .drawer-head,
+      .drawer-body,
+      .drawer-foot
+    ) {
+    background-color: #17293d !important;
+    color: #e5edf4 !important;
+    border-color: #344860 !important;
+  }
+  .ih-dark :is(h1, h2, h3, h4, article a, small, .sub, .hint, label, .crumb, .calendar16 p) {
+    color: #c6d9ef !important;
+  }
+  .ih-dark .calendar16 p {
+    background: #21496b;
+  }
+  .ih-dark .calendar16 .late16 {
+    background: #7b3740;
+  }
+  .ih-dark #status {
+    color: #1a3046;
+  }
+  .ih-dark .theme16 {
+    color: #f3c380;
+  }
+}

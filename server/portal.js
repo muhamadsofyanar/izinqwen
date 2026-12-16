@@ -112,6 +112,7 @@ r.post('/partner/orders', L.requireRole('mitra'), wrap((req, res) => {
     .run(oid, s.id, s.name, price, s.cost, 'pending', JSON.stringify(checks), s.duration_days?addDays(today(), s.duration_days):null, now()).lastInsertRowid;
   JSON.parse(s.workflow).forEach((w, i) => db.prepare('INSERT INTO stages(item_id,idx,name,kind,grp,status) VALUES(?,?,?,?,?,?)').run(iid, i + 1, w.name, w.kind, w.grp, i === 0 ? 'active' : 'pending'));
   L.activity(oid, req.user.id, `Pesanan diajukan mitra ${partner.code}.`, 'system');
+  require('./ops16').assign(oid);
   L.audit(req, 'create', 'orders', oid, { code, partner: pid, merged });
   L.notifyRoles(['owner', 'admin'], 'Pesanan mitra baru', `${code} dari ${partner.name}`, `#/admin/orders/${oid}`);
   res.json({ id: oid, code, merged });

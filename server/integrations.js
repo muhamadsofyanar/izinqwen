@@ -173,4 +173,11 @@ function routes(r){
   }));
   r.post('/checkout/:id',L.requireRole('klien','mitra'),safe(checkout));
 }
-module.exports={config,send,routes,hook:safe(hook),dispatch,mode};
+async function reconcile(ref){
+ const c=config('doit'),r=db.prepare("SELECT * FROM checkout WHERE ref=? AND mode=? AND state IN ('creating','pending')").get(ref,c.mode);
+ if(!c.enabled||!r?.remote)throw Object.assign(Error('Transaksi belum memiliki ID aktif'),{status:409});
+ const p=await request(root+'/'+encodeURIComponent(r.remote),auth(c));
+ if(p.id!==r.remote||p.reference!==r.ref||p.amount!==r.amount||p.status!=='paid')throw Object.assign(Error('Pembayaran belum terverifikasi'),{status:409});
+ settle(r,p,'manual-'+r.ref);
+}
+module.exports={config,save,reconcile,send,routes,hook:safe(hook),dispatch,mode};

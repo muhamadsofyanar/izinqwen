@@ -149,6 +149,7 @@ module.exports = (app) => {
     if (
       !/^[a-f0-9]{32}\.jpg$/.test(n) ||
       (!["owner", "admin"].includes(req.user?.role) &&
+        require('./core16').read('layout').icon!==n &&
         !list().some((x) => x.images.split(",").includes(n)))
     )
       return res.sendStatus(404);
@@ -284,6 +285,7 @@ module.exports = (app) => {
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
         [
           "/",
+          ...require('./v16').pages().map(p=>'/halaman/'+p.slug),
           ...catalog().map(route),
           ...list()
             .filter((x) => ["Proyek", "Wilayah", "Artikel"].includes(x.kind))
@@ -346,6 +348,6 @@ module.exports = (app) => {
           /<p class="intro">.*?<\/p>/,
           () => '<p class="intro">' + safe(desc) + "</p>",
         );
-    res.send(require('./v15').decorate(html,item));
+    res.send(require('./v16').decorate(require('./v15').decorate(html,item)));
   });
 };

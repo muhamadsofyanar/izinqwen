@@ -3,10 +3,11 @@ const xml = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').re
 module.exports = (d, format, res) => {
   const base = (process.env.PUBLIC_URL || '').replace(/\/$/, '');
   const url = base + '/api/v15/check/' + d.token;
+  const letter=require('./core16').one('SELECT body FROM ih16_letters WHERE submission=?',d.id);
   const lines = [
     'Formulir #' + d.id + ' • ' + d.title,
     d.at,
-    ...JSON.parse(d.answers).map(([k, v]) => k + ': ' + v),
+    ...(letter?letter.body.split('\n'):JSON.parse(d.answers).map(([k, v]) => k + ': ' + v)),
     'Verifikasi registrasi: ' + url,
   ];
   if (format === 'docx') {

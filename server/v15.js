@@ -60,6 +60,8 @@ function verify(id, purpose, code) {
   return true;
 }
 function second(u, req, res) {
+  const auth = require('./ops16').second(u, req, res);
+  if (auth !== null) return auth;
   if (!account(u.id).second) return false;
   if (!req.body.otp) {
     const prev = one("SELECT expires FROM v15_codes WHERE uid=? AND purpose='login'", u.id);
@@ -184,7 +186,9 @@ async function backup() {
   check(!busy, 'Backup sedang berjalan', 409);
   busy = true;
   try {
-    return path.basename(await require('./backup12')(DATA_DIR, STORAGE_DIR, backupRoot));
+    const dir = await require('./backup12')(DATA_DIR, STORAGE_DIR, backupRoot);
+    await require('./v16').archive(dir);
+    return path.basename(dir);
   } finally {
     busy = false;
   }
@@ -257,6 +261,7 @@ function install(app) {
     if (u && u.role !== 'owner' && p.startsWith('/api/') && !p.startsWith('/api/auth/')) {
       const denied = JSON.parse(account(u.id).denied || '[]');
       if (
+        require('./ops16').denied(u, p, req.method) ||
         denied.includes(p.split('/')[2]) ||
         (denied.includes('readonly') &&
           req.method !== 'GET' &&
@@ -343,7 +348,7 @@ function install(app) {
     const owner = u.role === 'owner',
       a = account(u.id);
     const data = {
-      version: '15.0.0',
+      version: '16.0.0',
       role: u.role,
       email: u.email,
       verified: a.verified === u.email,
@@ -407,7 +412,9 @@ function install(app) {
             ),
           ),
         commissions: commissions(null),
-        requirements: all('SELECT id,code,name,minimum,requirements FROM services WHERE archived=0'),
+        requirements: all(
+          'SELECT id,code,name,minimum,requirements,workflow FROM services WHERE archived=0',
+        ),
         tables,
       });
     }
@@ -457,6 +464,10 @@ function install(app) {
       !c.nav || c.nav.split('\n').every((row) => /^[^|]+\|\s*(?:#|\/(?!\/))[\w/?#=&-]*\s*$/.test(row)),
       'Periksa format navigasi, misalnya Layanan|#layanan',
     );
+    check(
+      !c.voucher || !one('SELECT code FROM ih16_promos WHERE code=?', c.voucher),
+      'Kode sudah dipakai',
+    );
     check(!c.brand_phone || /^62[0-9]{8,13}$/.test(c.brand_phone), 'Nomor WhatsApp');
     for (const k of ['discount', 'commission']) check(/^\d{0,3}$/.test(c[k]) && +c[k] <= 100, k);
     check(!c.color || /^#[a-f\d]{6}$/i.test(c.color), 'Warna heksadesimal');
@@ -493,7 +504,13 @@ function install(app) {
       (x) => x.id === b.id && !x.at && x.amount > 0 && x.amount === b.amount,
     );
     check(row, 'Periksa pembayaran dan nilai');
+    const request = one('SELECT * FROM ih16_requests WHERE oid=?', row.id);
+    check(
+      !request || (request.status === 'approved' && request.amount === row.amount),
+      'Perlu persetujuan pencairan',
+    );
     run('INSERT INTO v15_payouts VALUES(?,?,?,?,?)', row.id, row.partner, row.amount, now(), u.id);
+    run("UPDATE ih16_requests SET status='paid' WHERE oid=?", row.id);
   });
   post('/price', 'owner', (req, res, u, b) => {
     const s = one('SELECT * FROM services WHERE id=? AND archived=0', b.id);
@@ -522,6 +539,46 @@ function install(app) {
           arr.every((x) => typeof x === 'string' && x.trim() && x.length <= 100 && !/[<>]/.test(x)),
       );
     db.transaction(() => {
+      require('./forms16').schema(b.fields);
+      if (b.workflow !== undefined) {
+        check(
+          Array.isArray(b.workflow) && b.workflow.length > 0 && b.workflow.length <= 80,
+          'Isi alur layanan',
+        );
+        let previous = 0;
+        const flow = b.workflow.map((line) => {
+          const [group, kind, name] = String(line)
+              .split('|')
+              .map((x) => x.trim()),
+            grp = Number(group);
+          check(
+            Number.isInteger(grp) &&
+              grp >= 1 &&
+              grp >= previous &&
+              grp <= previous + 1 &&
+              ['internal', 'qa', 'third', 'client'].includes(kind) &&
+              name &&
+              name.length <= 160 &&
+              !/[<>]/.test(name),
+            'Periksa urutan, tipe dan nama tahap',
+          );
+          previous = grp;
+          return { grp, kind, name };
+        });
+        run('UPDATE services SET workflow=? WHERE id=?', JSON.stringify(flow), b.id);
+      }
+      const letter = require('./core16').read('letter-' + b.id).text;
+      if (letter)
+        for (const [, k] of letter.matchAll(/{{([^{}]+)}}/g))
+          check(
+            [
+              'layanan',
+              'nomor',
+              'tanggal',
+              ...b.fields.map((x) => require('./forms16').parse(x).label),
+            ].includes(k.trim()),
+            'Sesuaikan template surat sebelum mengganti label',
+          );
       run('INSERT OR REPLACE INTO v15_forms VALUES(?,?)', b.id, JSON.stringify(b.fields));
       const old = JSON.parse(one('SELECT requirements FROM services WHERE id=?', b.id).requirements);
       run(
@@ -547,26 +604,7 @@ function install(app) {
       b.id,
     );
     check(f && Array.isArray(b.answers));
-    const labels = JSON.parse(f.fields);
-    check(
-      labels.length &&
-        JSON.stringify(labels) === JSON.stringify(b.labels) &&
-        labels.length === b.answers.length &&
-        b.answers.every(
-          (x) => typeof x === 'string' && x.trim() && x.length <= 500 && !/[\x00-\x1f]/.test(x),
-        ),
-      'Periksa isian dan muat ulang formulir',
-    );
-    run(
-      'INSERT INTO v15_submissions(uid,service,title,answers,at,token) VALUES(?,?,?,?,?,?)',
-      u.id,
-      b.id,
-      f.name,
-      JSON.stringify(labels.map((x, i) => [x, b.answers[i]])),
-      now(),
-      crypto.randomBytes(24).toString('hex'),
-    );
-    L.notifyRoles(['owner'], 'Formulir baru', f.name, '/pusat');
+    require('./forms16').submit(u, b, f);
   });
   get('/file/:id/:format', 'user', (req, res, u) => {
     const d = one(
@@ -622,7 +660,7 @@ function install(app) {
   });
   post('/quote', null, (req, res, u, b) => {
     const s = one('SELECT price,minimum FROM services WHERE id=? AND active=1 AND archived=0', b.id),
-      c = settings();
+      c = require('./ops16').promo(b.voucher, [{ service_id: b.id }]);
     check(s?.price > 0, 'Hubungi tim untuk penawaran');
     const valid = c.voucher && c.until >= today() && c.voucher === b.voucher;
     check(!b.voucher || valid, 'Voucher tidak berlaku');
@@ -630,6 +668,7 @@ function install(app) {
       total: Math.max(s.minimum || 1, s.price - Math.floor((s.price * (valid ? +c.discount : 0)) / 100)),
     };
   });
+  require('./v16').install({ app, get, post, commissions });
   jobs();
 }
 module.exports.decorate = (html, item) => {

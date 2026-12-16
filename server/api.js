@@ -213,12 +213,18 @@ r.get('/orders/:id', admin, wrap((req, res) => {
 
 r.post('/orders', L.requireRole('owner', 'admin', 'ops'), wrap((req, res) => {
   const b = req.body;
+  if(b.offerId){
+   require('./core16').guard('crm');
+   const offer=db.prepare('SELECT q.*,l.client_id FROM ih16_quotes q JOIN leads l ON l.id=q.lead WHERE q.id=?').get(b.offerId);
+   if(req.user.role!=='owner'||!offer||offer.oid||offer.until<today()||!offer.client_id)return res.status(409).json({error:'Periksa penawaran dan konversi klien'});
+   Object.assign(b,{client_id:offer.client_id,items:JSON.parse(offer.items),partner_id:null,entity_id:null,voucher:''});
+  }
   const client = db.prepare('SELECT * FROM clients WHERE id=?').get(b.client_id);
   if (!client) return res.status(400).json({ error: 'Klien wajib dipilih (D1.1)' });
   if (!b.items?.length) return res.status(400).json({ error: 'Minimal satu item layanan (D1.2)' });
   const partner = b.partner_id ? db.prepare('SELECT * FROM partners WHERE id=?').get(b.partner_id) : null;
   if (partner && partner.status !== 'active') return res.status(400).json({ error: 'Mitra nonaktif tidak dapat menerima pesanan baru' });
-  const promo=require('./v15').settings();
+  const promo=require('./ops16').promo(b.voucher,b.items);
   if(b.voucher&&(partner||promo.voucher!==b.voucher||promo.until<today()))return res.status(400).json({error:'Voucher tidak berlaku atau pesanan melalui mitra'});
   let total = 0;
   const priced = b.items.map(it => {
@@ -243,6 +249,7 @@ r.post('/orders', L.requireRole('owner', 'admin', 'ops'), wrap((req, res) => {
     if (open + total > partner.credit_limit && req.user.role !== 'owner')
       return res.status(423).json({ error: `Batas kredit mitra terlampaui (terpakai ${L.rupiah(open)} + ${L.rupiah(total)} > ${L.rupiah(partner.credit_limit)}). Perlu persetujuan Owner.` });
   }
+  const result=db.transaction(()=>{
   const code = L.nextCode('ORD');
   const oid = db.prepare(`INSERT INTO orders(code,client_id,entity_id,partner_id,model,channel,status,pic_id,ordered_at,due_at,total,notes,created_at)
     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, b.client_id, b.entity_id || null, b.partner_id || null,
@@ -257,7 +264,12 @@ r.post('/orders', L.requireRole('owner', 'admin', 'ops'), wrap((req, res) => {
   L.activity(oid, req.user.id, `Pesanan ${code} dibuat dengan ${priced.length} item.`, 'system');
   L.audit(req, 'create', 'orders', oid, { code, total, voucher:b.voucher||null });
   L.notifyRoles(['owner', 'admin'], 'Pesanan baru', `${code} — ${client.name}`, `#/admin/orders/${oid}`);
-  res.json({ id: oid, code });
+  if(b.offerId)db.prepare('UPDATE ih16_quotes SET oid=? WHERE id=? AND oid IS NULL').run(oid,b.offerId);
+  if(b.voucher)db.prepare('INSERT INTO ih16_redemptions VALUES(?,?)').run(oid,b.voucher);
+  require('./ops16').assign(oid);
+  return {id:oid,code};
+  })();
+  res.json(result);
 }));
 
 r.post(['/orders/:id/transition','/board/:id/transition'], L.requireRole('owner', 'admin', 'ops'), wrap((req, res) => {

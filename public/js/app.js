@@ -45,6 +45,10 @@ function nav() {
   $('#sideNav').innerHTML = Object.entries(groups).map(([g, items]) =>
     `<section class="menu-group"><div class="grp nav-header">${g}</div><div class="navbar-nav">` + items.map(m =>
       `<div class="nav-item"><a href="#" title="${MENU[m][1]}" aria-label="${MENU[m][1]}" data-page="${m}" class="nav-link ${ROUTE.page===m?'on':''}" ${ROUTE.page===m?'aria-current="page"':''}><span aria-hidden="true" class="nav-icon-wrap las la-${navIcons[m.replace(/^[cm]-/,'')]||'columns'}"></span><span class="nav-link-text">${MENU[m][1]}</span></a></div>`).join('')+'</div></section>').join('');
+  const extra={forms:'Formulir',account:'Keamanan',authenticator:'Authenticator'};
+  if(BOOT.user.role==='owner')Object.assign(extra,{layout:'Desain website',pages:'Halaman & media',copy:'Teks beranda',builder:'Editor formulir',letters:'Template surat',crm:'Penawaran',promo:'Voucher',pricing:'Harga mitra',partner:'Pencairan',business:'Komisi',calendar:'Kalender',metrics:'Analitik',outbox:'Pesan & transaksi',files:'Pertukaran data',permissions:'Hak akses',config:'Pengaturan V16',features:'Otomatisasi',system:'Sistem'});
+  if(BOOT.user.role==='mitra')Object.assign(extra,{partner:'Saldo mitra',business:'Referral'});
+  $('#sideNav').insertAdjacentHTML('beforeend','<section class="menu-group"><div class="grp nav-header">Pusat layanan</div><div class="navbar-nav">'+Object.entries(extra).map(([id,t])=>'<div class="nav-item"><a class="nav-link '+(location.hash==='#/studio/'+id?'on':'')+'" href="#/studio/'+id+'"><span class="nav-icon-wrap las la-columns"></span><span class="nav-link-text">'+t+'</span></a></div>').join('')+'</div></section>');
   $('#sideNav').onclick = e => { const a = e.target.closest('[data-page]'); if (!a) return; e.preventDefault(); go(a.dataset.page); $('#side').classList.remove('open'); };
 }
 function head(title, sub, acts) {
@@ -57,6 +61,10 @@ function blockerBanner() {
 }
 async function render() {
   ROUTE = parseHash(); nav(); $('#side').classList.remove('open');
+  if(/^#\/studio\/[a-z]+$/.test(location.hash)){
+    $('#crumb').textContent='Pusat layanan · V16';
+    $('#view').innerHTML='<iframe title="Pusat layanan" style="border:0;width:100%;height:calc(100dvh - 115px)" src="/pusat?embed=1#'+location.hash.split('/')[2]+'"></iframe>';return;
+  }
   $('#crumb').innerHTML = `${MENU[ROUTE.page][1]} <small>· ${ROLE_LABEL[BOOT.user.role]}</small>`;
   const v = $('#view'); v.innerHTML = '<div class="empty">Memuat…</div>';
   try { await PAGES[ROUTE.page](v, ROUTE.id); } catch (e) { v.innerHTML = `<div class="empty"><b>Gagal memuat</b>${esc(e.message)}</div>`; }

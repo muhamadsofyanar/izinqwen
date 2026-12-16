@@ -33,8 +33,9 @@ function board(user){
 }
 function remind(){
   const soon=addDays(today(),2);
+  const orderDeadline=addDays(today(),require('./core16').read('rules').sla??2);
   function once(k,fn){if(db.prepare('INSERT OR IGNORE INTO reminders VALUES(?)').run(k).changes)fn();}
-  for(const o of db.prepare("SELECT * FROM orders WHERE archived=0 AND status NOT IN ('completed','cancelled') AND due_at<=?").all(soon)){
+  for(const o of db.prepare("SELECT * FROM orders WHERE archived=0 AND status NOT IN ('completed','cancelled') AND due_at<=?").all(orderDeadline)){
     once('order'+o.id+o.due_at,()=>{
       const ids=new Set(db.prepare("SELECT id FROM users WHERE role IN ('owner','admin') AND active=1").all().map(x=>x.id));
       if(o.pic_id)ids.add(o.pic_id);
@@ -108,7 +109,7 @@ module.exports=(r,wrap)=>{
     })();
     res.json({ok:true});
   }));
-  const tick=()=>{try{remind();}catch(e){console.error('Gagal memeriksa tenggat',e.message);}};
+  const tick=()=>{try{if(require('./core16').enabled('automation'))remind();}catch(e){console.error('Gagal memeriksa tenggat',e.message);}};
   tick();setInterval(tick,3600000).unref();
 };
 module.exports.required=required;

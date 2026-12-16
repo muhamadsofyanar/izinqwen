@@ -35,7 +35,8 @@ function notify(userId, title, body, link) {
   if (!userId) return;
   db.prepare('INSERT INTO notifications(user_id,title,body,link,at) VALUES(?,?,?,?,?)').run(userId, title, body, link || '', now());
   const nid=db.prepare('SELECT last_insert_rowid() id').get().id;
-  setImmediate(()=>{try{if(db.prepare('SELECT 1 FROM notifications WHERE id=? AND user_id=? AND title=?').get(nid,userId,title))require('./integrations').dispatch(userId,title);}catch{}});
+  try{require('./ops16').enqueue(nid,userId,title)}
+  catch(e){require('./core16').failure('notification',e)}
 }
 function notifyRoles(roles, title, body, link) {
   const qs = roles.map(() => '?').join(',');

@@ -1,5 +1,6 @@
 'use strict';
 delete process.env.RESTORE_FROM;
+delete process.env.IH_S3_BUCKET;
 // Isolated HTTP integration. All outbound provider calls are intercepted in this process.
 const assert = require('node:assert/strict'),
   fs = require('node:fs'),
@@ -140,6 +141,23 @@ server.once('listening', async () => {
     assert.equal(db.prepare('SELECT count(*) n FROM payments').get().n, 1);
     assert.equal(db.prepare('SELECT status FROM invoices').get().status, 'paid');
     assert(messages.some((x) => x.messageType === 'text'));
+    await post('v15/messages', { starsender: 'Halo {{nama}}', mailketing: 'Info {{judul}}', delay: 20 });
+    require('./lib').notify(1, 'Testing', 'Queue', '/');
+    const queued = db
+      .prepare(
+        "SELECT * FROM ih16_queue WHERE state='queued' AND channel='starsender' ORDER BY id DESC LIMIT 1",
+      )
+      .get();
+    assert(queued.due > Date.now() && queued.body.startsWith('Halo '));
+    const mock = global.fetch;
+    global.fetch = async () => Response.json({ success: false });
+    db.prepare('UPDATE ih16_queue SET due=0 WHERE id=?').run(queued.id);
+    await require('./ops16').drain();
+    assert.equal(db.prepare('SELECT state FROM ih16_queue WHERE id=?').get(queued.id).state, 'retry');
+    global.fetch = mock;
+    db.prepare('UPDATE ih16_queue SET due=0 WHERE id=?').run(queued.id);
+    await require('./ops16').drain();
+    assert.equal(db.prepare('SELECT state FROM ih16_queue WHERE id=?').get(queued.id).state, 'sent');
     await request('v15/forgot', { email: user });
     const token = messages
       .findLast((x) => x.subject?.includes('Pemulihan'))

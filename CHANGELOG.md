@@ -1,3 +1,14 @@
+# V16.0.0 • 16 Desember 2026
+
+- Upgrade langsung dari V14 atau V15. Migrasi 016 menambah tabel dan indeks tanpa membangun ulang data lama.
+- Dashboard utama terhubung ke Pusat layanan melalui sidebar. Tema gelap, indikator notifikasi SSE, filter tabel dan navigasi sesuai peran.
+- Editor tata letak delapan bagian, pratinjau, halaman mandiri, batch per kota, revisi dan sitemap.
+- Formulir bertipe, lampiran privat, alur per layanan, template surat PDF/DOCX dan arsip isi saat pengajuan.
+- Penawaran paket PDF dan konversi draf, riwayat kontak, pengingat tim, voucher berkuota, penugasan ops, SLA dan kalender.
+- Rekap periode, Excel, cetak PDF, permintaan pencairan dan persetujuan, QR referral serta target tingkat.
+- Antrean, penundaan dan pengulangan pesan. Pemeriksaan ulang Doit. Sakelar fitur, matriks pembatasan, TOTP, retensi backup dan opsi S3.
+- Dependensi tambahan otpauth dan @aws-sdk/client-s3. Tinjau ADMIN-V16.md sebelum aktivasi.
+
 # V15.0.0 • 16 Desember 2026
 
 Basis izinqwen-main.zip V14.0.0. Tidak ada dependensi runtime baru.

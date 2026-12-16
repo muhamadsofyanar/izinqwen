@@ -18,7 +18,7 @@ async function api(url, body) {
       : {},
   );
   if (r.status === 403 && url === 'home') {
-    location.href = '/login';
+    if (self === top) location.href = '/login';
     throw Error('Silakan masuk');
   }
   const result = await r.json();
@@ -145,7 +145,7 @@ function forms() {
       table(
         ['Layanan', 'Tanggal', 'Unduh'],
         data.submissions.map((x) => [
-          esc(x.title),
+          '#' + x.id + ' ' + esc(x.title),
           esc(x.at),
           ['pdf', 'docx']
             .map((f) => '<a href="/api/v15/file/' + x.id + '/' + f + '">' + f.toUpperCase() + '</a>')
@@ -157,11 +157,34 @@ function forms() {
     const id = +value('service'),
       labels = JSON.parse(data.services.find((s) => s.id === id)?.fields || '[]');
     el('fields').innerHTML = labels.length
-      ? labels.map((l, i) => input('f' + i, l)).join('') + button('submit', 'Kirim formulir')
+      ? labels.map(field16).join('') + button('submit', 'Kirim formulir')
       : '<p>Formulir belum tersedia untuk layanan ini.</p>';
     if (labels.length)
-      bind('submit', () =>
-        save('submit', { id, labels, answers: labels.map((_, i) => value('f' + i)) }),
+      bind('submit', async () =>
+        save('submit', { id, labels, answers: await Promise.all(labels.map(answer16)) }),
+      );
+    const existing = el('attachments16');
+    if (existing) existing.remove();
+    if (data.studio.files.length)
+      view.insertAdjacentHTML(
+        'beforeend',
+        '<div id="attachments16">' +
+          box(
+            'Lampiran',
+            data.studio.files
+              .map(
+                (f) =>
+                  '<p><a href="/api/v15/attachment/' +
+                  f.id +
+                  '">Formulir #' +
+                  f.submission +
+                  ' · Lampiran ' +
+                  (f.idx + 1) +
+                  '</a></p>',
+              )
+              .join(''),
+          ) +
+          '</div>',
       );
   })();
 }
@@ -169,7 +192,7 @@ function builder() {
   view.innerHTML = box(
     'Formulir dan persyaratan',
     services() +
-      '<p>Tulis satu entri per baris. Semua isian wajib. Checklist berlaku untuk pesanan baru.</p><div id="fields"></div>',
+      '<p>Satu isian wajib per baris. Contoh Nama, Email|email, Modal|number, Tanggal|date, Badan|select|PT;CV, Setuju|check, KTP|file. Total lampiran maksimal 1 MiB. Checklist berlaku untuk pesanan baru.</p><div id="fields"></div>',
   );
   (el('service').onchange = () => {
     const id = +value('service');
@@ -177,7 +200,7 @@ function builder() {
     el('fields').innerHTML =
       area(
         'labels',
-        'Pertanyaan teks',
+        'Pertanyaan dan tipe',
         JSON.parse(data.services.find((s) => s.id === id).fields || '[]').join('\n'),
       ) +
       area(
@@ -187,8 +210,22 @@ function builder() {
           .map((x) => x.label)
           .join('\n'),
       ) +
+      area(
+        'flow16',
+        'Tahapan per baris, urutan|internal, client, third atau qa|nama. Gunakan nomor sama untuk tahap paralel.',
+        JSON.parse(data.requirements.find((s) => s.id === id).workflow || '[]')
+          .map((x) => [x.grp, x.kind, x.name].join('|'))
+          .join('\n'),
+      ) +
       button('build', 'Simpan layanan');
-    bind('build', () => save('builder', { id, fields: lines('labels'), checklist: lines('checks') }));
+    bind('build', () =>
+      save('builder', {
+        id,
+        fields: lines('labels'),
+        checklist: lines('checks'),
+        workflow: lines('flow16'),
+      }),
+    );
   })();
 }
 function pricing() {
@@ -501,7 +538,9 @@ function csv(text) {
   return rows;
 }
 async function load() {
+  view.innerHTML = '<div class="loading16" aria-label="Memuat"></div>';
   data = await api('home');
+  data.studio = await api('studio');
   el('email').textContent = data.email;
   const tabs = { forms: ['Formulir', forms], account: ['Akun', account] };
   if (data.role === 'owner')
@@ -515,7 +554,10 @@ async function load() {
       system: ['Sistem', system],
     });
   if (data.role === 'mitra') tabs.business = ['Referral', business];
-  const key = Object.hasOwn(tabs, location.hash.slice(1)) ? location.hash.slice(1) : 'forms';
+  tabs16(tabs);
+  const key = Object.hasOwn(tabs, location.hash.slice(1))
+    ? location.hash.slice(1)
+    : Object.keys(tabs)[0];
   document.querySelector('nav').innerHTML = Object.keys(tabs)
     .map((k) => button(k, tabs[k][0]))
     .join('');
@@ -525,7 +567,9 @@ async function load() {
     });
   el(key).classList.add('active');
   notice('');
-  tabs[key][1]();
+  await tabs[key][1]();
+  document.querySelector('h1').textContent = tabs[key][0];
+  pageTables16();
 }
 window.onhashchange = () => load().catch((e) => notice(e.message));
 window.onhashchange();
