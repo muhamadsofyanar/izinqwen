@@ -1,0 +1,9 @@
+.focus10{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.focus10 .inp{flex:1 1 155px;min-width:0;max-width:100%}
+.focus10 input.inp{flex:2 1 220px}
+.focus10 button{cursor:pointer}
+.focus10 button[aria-pressed]{flex:1 1 114px;border:1px solid #dbe5e7;background:#fff;color:#264351;font:inherit;text-align:left;padding:12px 16px;border-radius:12px}
+.focus10 button[aria-pressed=true]{background:#115e59;color:white;border-color:#115e59}
+.focus10 b{font-size:22px;display:block;line-height:1.35}
+.focus10 button[aria-pressed=false][data-period="Terlambat"] b{color:#b53131}
+.focus10 button:disabled{opacity:.5;cursor:default}

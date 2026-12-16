@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masuk — Praktisi Izin Hukum</title>
+<link rel="stylesheet" href="/css/styles.css">
+<link rel="icon" href="/identitas-logo"><link rel="stylesheet" href="/css/pih.css"><style>
+.auth .auth-side{background:linear-gradient(145deg,#102347,#1b3677);color:#fff;border-radius:24px;padding:clamp(24px,5vw,84px)}
+.auth .auth-side :is(h1,.brand,p,.signature,strong){color:white}
+.auth .auth-side h1 span{color:#a8d5ff}
+.auth .auth-card{border-radius:22px;box-shadow:0 12px 50px #14295412}
+.auth .minor9{color:#2545bd;background:none;border:0;font:inherit;font-size:13px;cursor:pointer}
+.auth details{font-size:13px;color:#344569;line-height:1.6}
+.auth summary{cursor:pointer;color:#2545bd}
+</style></head>
+<body class="auth">
+<div class="grain"></div>
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <a class="brand" href="/"><span class="pih-icon"><img src="/identitas-logo" alt=""></span>Praktisi Izin Hukum</a>
+    <h1>Legalitas usaha,<br><span>satu portal.</span></h1>
+    <p id="welcome"></p>
+    <div class="signature"><img src="/identitas-logo" alt="Praktisi Izin Hukum"><div><strong>Praktisi Izin Hukum</strong><br>PT Praktisi Izin Hukum</div></div>
+  </aside>
+  <main class="auth-main">
+    <form class="auth-card" id="loginForm">
+      <a class="brand compact-login" href="/"><span class="pih-icon"><img src="/identitas-logo" alt=""></span><span>Praktisi<br>Izin Hukum</span></a>
+      <nav class="roles"><a href="/login?portal=klien">Klien</a><a href="/login?portal=mitra">Mitra</a><a href="/login?portal=tim">Tim</a></nav><h2 id="portalTitle"></h2>
+      <p class="muted">Belum punya akun? <a href="/daftar"><strong>Daftar klien atau mitra</strong></a></p>
+      <label>Email<input type="email" name="email" id="email" required autocomplete="username" placeholder="nama@email.id"></label>
+      <label>Kata sandi<input type="password" name="password" id="password" required autocomplete="current-password" placeholder="••••••••"></label>
+      <button type="button" class="minor9" id="show9">Tampilkan kata sandi</button>
+      <div class="err" id="err" hidden></div>
+      <button class="btn gold full" type="submit" id="submit">Masuk</button>
+      <details><summary>Lupa kata sandi?</summary><p>Hubungi pengelola untuk verifikasi identitas. Kode dari pemilik berlaku sekali selama 15 menit.</p>
+      <label>Kode pemulihan<input id="token9" autocomplete="off"></label>
+      <label>Kata sandi baru<input id="new9" type="password" autocomplete="new-password" placeholder="Minimal 12 karakter"></label>
+      <button type="button" class="btn ghost sm" id="recover9">Ganti kata sandi</button><p role="status" id="msg9"></p></details>
+      <a class="back" href="/">← Kembali ke beranda</a>
+    </form>
+  </main>
+</div>
+<script>
+const selected=new URLSearchParams(location.search).get('portal');
+if(selected==="mitra")document.querySelector('a[href="/daftar"]').href="/daftar?role=mitra";
+const role=['klien','mitra','tim'].includes(selected)?selected:'klien';
+document.querySelector('.roles a[href$="'+role+'"]').setAttribute('aria-current','page');
+document.querySelector('#portalTitle').textContent='Masuk portal '+role;
+document.querySelector('#welcome').textContent={klien:'Lihat progres pengurusan, unduh dokumen dan periksa tagihan Anda.',mitra:'Ajukan pesanan pelanggan, cek katalog harga dan pantau pembayaran.',tim:'Kelola permintaan klien, tindak lanjuti pesanan dan tinjau dokumen.'}[role];
+if(new URLSearchParams(location.search).has('locked'))document.querySelector('#portalTitle').textContent='Sesi terkunci · Masuk kembali';
+document.querySelector('#show9').onclick=e=>{
+ const input=document.getElementById('password');
+ input.type=input.type==='password'?'text':'password';
+ e.target.textContent=input.type==='password'?'Tampilkan kata sandi':'Sembunyikan kata sandi';
+};
+document.querySelector('#recover9').onclick=async()=>{
+ const msg=document.querySelector('#msg9'),token=document.querySelector('#token9'),pass=document.querySelector('#new9');
+ try{
+  const res=await fetch('/api/auth/recover',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:token.value.trim(),password:pass.value})});
+  const d=await res.json();msg.textContent=res.ok?'Tersimpan. Masuk dengan kata sandi baru.':d.error;
+  if(res.ok)pass.value=token.value='';
+ }catch(e){msg.textContent='Koneksi terputus. Silakan coba lagi.'}
+};
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=document.getElementById('submit'),err=document.getElementById('err');
+ btn.disabled=true;btn.textContent='Memeriksa…';err.hidden=true;
+ try{
+  const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value,password:password.value})});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||'Gagal masuk');
+  btn.textContent='Berhasil, mengalihkan…';const next=sessionStorage.getItem('verify')||'';
+  location.href=d.redirect.includes('/klien/')&&/^#\/klien\/documents\/\d+$/.test(next)?'/app'+next:new URLSearchParams(location.search).get('tujuan')==='pesanan'?d.redirect.replace(/(home|dashboard)$/,'orders'):d.redirect;
+ }catch(x){err.textContent=x.message;err.hidden=false;btn.disabled=false;btn.textContent='Masuk';}
+});
+</script>
+</body>
+</html>

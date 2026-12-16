@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Praktisi Izin Hukum — Legalitas Badan Usaha, Terstruktur dan Terlacak</title>
+<meta name="description" content="Platform layanan legalitas dan pendampingan administrasi badan usaha: pendirian PT, CV, Yayasan, NPWP, NIB, dan perubahan data badan hukum.">
+<link rel="stylesheet" href="/css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1220'/%3E%3Cpath d='M16 6l8 4v7c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9v-7z' fill='none' stroke='%23E3B341' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" href="/identitas-logo"><link rel="stylesheet" href="/css/landing.css"><link rel="stylesheet" href="/css/pih.css"><link rel="stylesheet" href="/css/customer.css"></head>
+<body class="public">
+<div class="grain" aria-hidden="true"></div>
+<header class="nav" id="nav">
+  <a class="brand" href="/">
+    
+    <span class="pih-icon"><img src="/identitas-logo" alt=""></span><span>Praktisi<br>Izin Hukum</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#layanan">Layanan</a><a href="#alur">Alur</a><a href="/login?portal=klien&tujuan=pesanan" data-orders>Cek pesanan</a>
+    <a href="#karya">Portofolio</a><a href="#faq">FAQ</a><a href="#kontak">Kontak</a>
+  </nav>
+  <div class="nav-cta">
+    <a class="btn ghost sm" href="/login">Masuk</a>
+    <a class="btn gold sm" id="waTop" href="#kontak">Konsultasi Gratis</a>
+  </div>
+  <a class="mobileWA" href="#kontak">WhatsApp ↗</a><button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+</header>
+
+<main id="top">
+<section class="hero">
+<div class="hero-inner">
+<div><span class="kicker">Pendampingan seluruh Indonesia</span>
+<h1>Urus legalitas usaha <span>jadi lebih mudah.</span></h1>
+<p class="intro">Kami mendampingi pendirian perusahaan, pengurusan izin, dan pendaftaran merek di seluruh Indonesia.</p>
+<div id="quote"></div>
+<div class="hero-actions"><a class="btn gold" href="/daftar">Daftar akun</a><a class="btn outline" id="start" href="#layanan">Cari layanan ↓</a><a class="btn outline" href="#kontak">Konsultasi gratis</a></div></div>
+<figure><img src="/identitas-logo" alt="Praktisi Izin Hukum"><figcaption><strong>Praktisi Izin Hukum</strong><br>PT Praktisi Izin Hukum</figcaption></figure>
+</div></section>
+<div class="band"><span>01　Konsultasi awal gratis</span><span>02　Rincian biaya tertulis</span><span>03　Pelacakan lewat portal</span></div>
+<section id="story" class="section" hidden></section>
+<section id="detail" class="section" hidden></section>
+<section hidden id="planner" class="section alt"><div class="sec-head"><span class="eyebrow">Simulasi biaya</span><h2>Hitung estimasi biaya.</h2></div>
+<div class="tools"><label hidden>Kebutuhan<select id="need"><option value="">Pilih sendiri</option><option value="SVC-PTP">Usaha mikro atau kecil sendiri</option><option value="SVC-PT">Usaha bersama pemegang saham</option><option value="SVC-CV">Kemitraan sekutu aktif dan pasif</option><option value="SVC-YYS">Kegiatan yayasan</option><option value="SVC-NIB">Nomor induk berusaha</option></select></label><label hidden>Layanan<select id="calc"></select></label><label>Paket<select id="plan"></select></label><label>Jumlah pengurusan<input type="number" id="qty" value="1" min="1" max="100"></label></div>
+<div class="estimate"><div><small>Estimasi jasa · di luar biaya tambahan</small><h3 id="amount" aria-live="polite"></h3><p id="benefit"></p></div><a class="btn gold" id="choose" href="#kontak">Pilih paket →</a></div><details><summary>Bandingkan paket dan waktu pengurusan</summary><div id="compare"></div></details></section>
+<section id="layanan" class="section">
+<div class="finder-head"><h2>Mau urus apa hari ini?</h2>
+<button class="helpLink" id="guide" type="button" aria-expanded="false" aria-controls="questions">Bantu saya memilih →</button></div>
+<div class="searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="lookup" placeholder="Coba “bikin PT”, “daftar merek”, atau “urus NIB”" aria-label="Cari layanan atau paket"></div>
+<div id="questions" hidden></div>
+<div id="groups"></div>
+<div class="finder-head"><h2 id="resultTitle" aria-live="polite">Layanan populer</h2><button class="helpLink" type="button" id="showAll">Lihat semua layanan →</button></div>
+<div id="svcGrid"></div>
+</section>
+<section class="section" id="profile"><h2>Mengapa memilih kami?</h2><div class="signature"><img src="/identitas-logo" alt="Praktisi Izin Hukum"><div><strong>Praktisi Izin Hukum</strong><br>PT Praktisi Izin Hukum</div></div><div id="bio"></div><div id="numbers" class="tools"></div></section>
+<section id="karya" class="section alt">
+<div class="sec-head"><span class="eyebrow">Portofolio</span><h2>Pekerjaan kami</h2><p id="notice"></p></div>
+<div class="filters"><input id="search" type="search" aria-label="Cari portofolio" placeholder="Cari proyek atau kota"><select aria-label="Filter layanan" id="filter"></select><select id="region" aria-label="Wilayah proyek"></select><select id="year" aria-label="Tahun proyek"></select></div>
+<div id="works" class="svc-grid" aria-live="polite"></div><button class="btn outline" id="more" hidden>Lihat lebih banyak</button>
+</section>
+<section id="alur" class="section alt">
+  <div class="sec-head reveal"><span class="eyebrow">Alur kerja</span><h2>Cara memesan layanan</h2></div>
+  <div class="timeline" id="timeline"></div>
+</section>
+
+<section class="section alt" id="voices" hidden><h2>Pengalaman pelanggan</h2><div class="svc-grid"></div></section>
+<section id="faq" class="section">
+  <div class="sec-head reveal"><span class="eyebrow">Pertanyaan umum</span><h2>Jawaban singkat sebelum Anda mulai.</h2></div>
+  <div class="faq" id="faqList"></div>
+</section>
+
+<section id="kontak" class="section contact">
+  <div class="contact-card reveal">
+    <div>
+      <span class="eyebrow">Mulai sekarang</span>
+      <h2>Ceritakan kebutuhan usaha Anda.</h2>
+      <p>Konsultasi awal gratis. Kami bantu petakan jenis badan hukum, persyaratan, estimasi waktu, dan biaya secara transparan.</p>
+      <div class="contact-meta">
+        <div class="pih-person"><img src="/identitas-logo" alt="Praktisi Izin Hukum"><div><small>PT PRAKTISI IZIN HUKUM</small><strong>Praktisi Izin Hukum</strong></div></div>
+        <div><small>WhatsApp</small><a href="https://wa.me/"><b id="ctPhone"></b></a></div>
+        
+        <div><small>Alamat</small><b id="ctAddr"></b></div>
+      </div>
+      <div class="hero-actions"><a class="btn gold" id="waMain" href="#">Chat WhatsApp</a><a class="btn outline" href="/login">Sudah jadi klien? Masuk</a></div>
+    </div>
+    <form class="lead-form" id="leadForm">
+      <h3>Pesan lewat WhatsApp</h3><div id="selection" hidden></div>
+      <label>Nama<input autocomplete="name" name="name" required placeholder="Nama lengkap"></label>
+      <label>WhatsApp<input autocomplete="tel" type="tel" pattern="[+]?[0-9]{9,15}" title="9–15 digit tanpa spasi" name="phone" required placeholder="08xxxxxxxxxx"></label>
+      <label>Kota atau kabupaten<input required name="city" placeholder="Contoh: Bandung"></label><label id="serviceField">Layanan<select name="service" required id="leadSvc"></select></label>
+      <label id="packageField">Paket<select name="pkg" id="pkg"></select></label><label hidden>Jumlah<input name="qty" type="number" min="1" max="100" required value="1"></label><label>Catatan (opsional)<textarea name="notes" maxlength="900" rows="3" placeholder="Ceritakan singkat kebutuhan Anda"></textarea></label>
+      <label class="opt"><input type="checkbox" name="consent"> Saya setuju data disimpan agar admin dapat menindaklanjuti permintaan ini (opsional).</label><small id="formMsg" role="status"></small><button class="btn gold full" type="submit">Lanjut ke WhatsApp</button>
+      <small>Periksa pesan lalu tekan Kirim di WhatsApp. Hindari mencantumkan NIK atau nomor dokumen. Data Anda diproses untuk keperluan konsultasi sesuai kebijakan privasi.</small>
+    </form>
+  </div>
+</section>
+<details id="extra"><summary>Artikel dan jangkauan layanan</summary><section id="edukasi" class="section alt">
+  <div class="sec-head reveal"><span class="eyebrow">Edukasi</span><h2>Hal yang sering disalahpahami soal legalitas.</h2></div>
+  <div class="edu-grid">
+    <article class="edu reveal"><span class="tag">Badan Hukum</span><h3>PT Perorangan bukan PT biasa</h3><p>PT Perorangan diperuntukkan bagi usaha mikro dan kecil, didirikan melalui pernyataan pendirian elektronik tanpa akta notaris. Struktur dan kewajibannya berbeda dari PT persekutuan modal.</p></article>
+    <article class="edu reveal delay"><span class="tag">Perizinan</span><h3>NIB terbit lewat OSS berbasis risiko</h3><p>Nomor Induk Berusaha diterbitkan berdasarkan tingkat risiko kegiatan usaha (KBLI 2020). Untuk risiko tertentu, komitmen dan verifikasi tambahan diperlukan sebelum izin efektif.</p></article>
+    <article class="edu reveal delay2"><span class="tag">Kewenangan</span><h3>Akta tetap dibuat oleh notaris</h3><p>Praktisi Izin Hukum mendampingi administrasi, menyiapkan data, dan mengoordinasikan proses. Pembuatan akta autentik dan tindakan notarial lainnya tetap dilakukan oleh notaris independen.</p></article>
+  </div>
+</section>
+
+<section class="section" id="coverage"><div class="sec-head"><span class="eyebrow">Seluruh Indonesia</span><h2>Temukan layanan di wilayah Anda.</h2></div><div class="filters"><select aria-label="Provinsi" id="province"></select><a href="#kontak" id="local" class="btn gold">Konsultasi wilayah</a></div><div id="regions" class="svc-grid"></div></section>
+</details></main>
+
+<footer class="foot">
+  <div class="foot-grid">
+    <div><div class="brand small"><span class="pih-icon"><img src="/identitas-logo" alt=""></span><span>Praktisi<br>Izin Hukum</span></div><p>Layanan legalitas dan pendampingan administrasi badan usaha serta organisasi.</p></div>
+    <div id="links"><h4>Layanan</h4><a href="#layanan">Pendirian PT</a><a href="#layanan">Pendirian CV</a><a href="#layanan">Yayasan</a><a href="#layanan">NPWP & NIB</a></div>
+    <div><h4>Platform</h4><a href="/login?portal=klien">Portal Klien</a><a href="/login?portal=mitra">Portal Mitra</a><a href="/login?portal=tim">Portal Tim</a></div>
+    <div><h4>Legal</h4><a href="#" data-legal="privasi">Kebijakan Privasi</a><a href="#" data-legal="syarat">Syarat & Ketentuan</a><a href="#" data-legal="kewenangan">Batas Kewenangan</a></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 PT PRAKTISI IZIN HUKUM. Seluruh hak cipta dilindungi.</span><span>Praktisi Izin Hukum bukan kantor hukum dan bukan kantor notaris.</span></div>
+</footer>
+
+<div class="modal" id="modal" hidden><div class="modal-card"><button class="modal-x" id="modalX">✕</button><div id="modalBody"></div></div></div>
+<nav class="dock" aria-label="Navigasi utama"><a href="/">Beranda</a><a href="/#layanan">Layanan</a><a href="/login?portal=klien&tujuan=pesanan" data-orders>Pesanan</a><a href="/login?portal=klien" data-account>Akun</a></nav><a class="chat" href="#kontak" aria-label="Pesan via WhatsApp">WhatsApp ↗</a><script src="/js/discovery.js"></script><script src="/js/site.js"></script>
+</body>
+</html>

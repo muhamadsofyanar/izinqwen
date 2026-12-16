@@ -1,0 +1,32 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daftar | Praktisi Izin Hukum</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f2;color:#163c3d;font:16px/1.45 system-ui;padding:4vh 14px}main{margin:auto;max-width:510px;background:white;border-radius:22px;padding:clamp(20px,5vw,38px);box-shadow:0 16px 60px #10323612}a{color:#00685e;font-weight:650}img{height:46px;max-width:100%}h1{font-size:28px;margin:12px 0 6px}p{margin:8px 0 18px;color:#425f60}label{display:block;font-weight:600;margin-top:12px}input,select,button{display:block;width:100%;font:inherit;background:white;color:inherit;border:1px solid #94aeac;border-radius:9px;padding:11px;margin-top:5px}button{background:#075e54;color:white;cursor:pointer;margin:20px 0 12px;font-weight:650}button:disabled{opacity:.65}small{display:block;margin-top:8px}#msg{font-weight:600}
+</style>
+<main><a href="/"><img src="/identitas-logo" alt="Praktisi Izin Hukum"></a><h1>Daftar akun</h1><p>Tim kami akan memeriksa permohonan sebelum Anda bisa masuk.</p>
+<form id="signup">
+<label>Jenis akun<select name="role"><option value="klien">Klien</option><option value="mitra">Mitra</option></select></label>
+<label>Nama lengkap penanggung jawab<input required name="name" autocomplete="name" minlength="2" maxlength="100"></label>
+<label>Email<input required type="email" name="email" autocomplete="email" maxlength="254"></label>
+<label>Nomor WhatsApp<input required type="tel" name="phone" autocomplete="tel" placeholder="08… atau +628…"></label>
+<label>Kata sandi<input required type="password" name="password" autocomplete="new-password" minlength="12" maxlength="72"></label>
+<small>Minimal 12 karakter. Jangan bagikan kata sandi kepada tim kami.</small>
+<label>Ulangi kata sandi<input required type="password" name="repeat" autocomplete="new-password"></label>
+<small>Nama dan kontak digunakan untuk memverifikasi pendaftaran serta mengelola akun.</small>
+<button>Kirim permohonan</button></form><p id="msg" role="status"></p><a href="/login">Masuk ke akun</a></main>
+<script>
+const form=document.querySelector('form'),msg=document.querySelector('#msg'),button=form.querySelector('button');
+if(location.search==='?role=mitra')form.elements.role.value='mitra';
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const {repeat,...data}=Object.fromEntries(new FormData(form));
+ if(data.password!==repeat){msg.textContent='Kata sandi belum sama.';return}
+ button.disabled=true;msg.textContent='Mengirim…';
+ try{
+  const res=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  if(!res.ok){msg.textContent=(await res.json()).error;return}
+  form.reset();form.hidden=true;
+  msg.textContent='Jika email belum terdaftar, permohonan akan ditinjau tim kami. Tunggu konfirmasi dari pengelola sebelum masuk. Jika sudah memiliki profil, hubungi tim untuk akses.';
+ }catch{msg.textContent='Gagal mengirim. Periksa koneksi lalu coba lagi.'}finally{button.disabled=false}
+};
+</script></html>

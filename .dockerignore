@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!public/
+!public/**
+!server/
+!server/**
+**/*.db*
+**/*.key
+**/.env*

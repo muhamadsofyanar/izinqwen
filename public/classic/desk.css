@@ -1,0 +1,110 @@
+/* PIH • Jampack Classic, isolated from public site */
+[hidden]{display:none!important}
+.app .hk-pg-wrapper,.app .hk-pg-body,.app .grid2>*{min-width:0}
+.app .line9,.compose9{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}
+.line9>.inp{width:auto;max-width:100%;flex:0 1 auto}
+.line9>h3,.line9>b{margin:0 auto 0 0}
+.line9 label{display:flex;gap:5px;align-items:center;font-size:13px}
+.app .pulse9,.app .cal9,.app .gantt9{margin:16px 0;padding:20px}
+.pulse9 h2{margin:0 0 6px;font-size:24px}
+.pulse9 .grid2{margin-bottom:0}
+.app .pulse9 small,.app .hint9,.app .gantt9 small,.app .thread9 small{color:#516587;font-size:12px}
+.bars9{display:flex;align-items:end;height:112px;gap:4px;background:repeating-linear-gradient(#eef3fb 0 1px,transparent 1px 28px);margin-top:14px}
+.bars9 button{border:none;flex:1;min-width:1px;padding:0;background:#c3d3ed;cursor:pointer;border-radius:5px 5px 1px 1px}
+.bars9 .has{background:#3155dc}
+.bars9 button:is(:focus,:hover){background:#028671;outline:2px solid #95dacc}
+.tiles9,.contact9-card-view{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px;margin:0 0 18px}
+.tiles9 button,.gantt9 button,.days9 button{font:inherit;border:none;color:#173768;background:white;cursor:pointer;text-align:left;font-size:13px}
+.tiles9 button{display:flex;align-items:center;gap:10px;border:1px solid #dce5f5;border-radius:12px;padding:16px;font-weight:650}
+.tiles9 .las{color:#3155dc;background:#eef3ff;padding:7px;border-radius:9px}
+.tiles9 button:hover,.gantt9 button:hover,.days9 button:hover{background:#e7eeff}
+.contact9-card-view{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.app .contact9-card,.app .lanes9 article{margin:0;overflow-wrap:anywhere;padding:17px}
+.app .contact9-card .avatar,.identity9 .avatar{background:#e9efff;color:#3155dc;width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.app .contact9-card .line9:first-child{justify-content:space-between;margin-top:0}
+.app .contact9-card h3{font-size:16px}
+.contact9-card p,.lanes9 p,.identity9 p{color:#485e7d;font-size:13px;line-height:1.7}
+.contact9-card .btn.sm{font-size:12px;padding:8px 10px}
+.lanes9{display:flex;gap:14px;overflow:auto;align-items:stretch;padding-bottom:14px;scrollbar-color:#9fafcc transparent}
+.lanes9>section{flex:1 0 min(275px,92%);background:#eaf0fa;padding:12px;border-radius:14px;min-height:220px;min-width:0}
+.lanes9>section h3{font-size:15px;margin:6px 0 15px}
+.lanes9 article+article{margin-top:12px!important}
+.lanes9 article[draggable=true]{cursor:grab}
+.lanes9 article h4{margin:12px 0;font-size:15px}
+.lanes9 select{margin-top:10px}
+.days9{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.days9>b{font-size:12px;color:#526989;padding:8px}
+.days9>div{background:#f6f8fc;border-radius:7px;padding:5px;min-height:82px}
+.days9 .today9{box-shadow:inset 0 0 0 2px #3155dc}
+.days9 button{display:block;padding:5px;background:transparent;border-radius:6px}
+.days9 .event9{color:#1e43ad;padding:6px;width:100%;margin:3px 0;overflow-wrap:anywhere;font-size:11px;background:#e1ebff}
+.gantt9 button{display:grid;width:100%;grid-template-columns:1fr 1fr 2fr;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #e5edfa;overflow-wrap:anywhere}
+.gantt9 button span{background:#f1f5fd;border-radius:8px}
+.gantt9 i{display:block;height:14px;border-radius:8px}
+.thread9{max-height:52vh;overflow:auto;display:grid;gap:9px;padding:8px}
+.thread9 article{background:#f3f6fd;padding:16px;border-radius:12px;font-size:13px;overflow-wrap:anywhere}
+.thread9 p{white-space:pre-wrap;margin:8px 0 0}
+.compose9 textarea{flex:1;min-width:160px}
+#account9 label{font-size:13px;display:grid;gap:6px}
+.app .file-compact-card{background:#f8faff;border-radius:12px;padding:15px;border:1px solid #e1e8f6}
+.fileList9 .docgrid{grid-template-columns:1fr!important}
+.app .fileList9 .doc{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.app input[type=file]{border:2px dashed #96aeea;padding:20px;cursor:pointer;background:#f6f9ff}
+.app .drop9{outline:2px dashed #3155dc;outline-offset:-3px;background:#dce8ff}
+.app .side-nav .nav-item{min-width:0}
+.app .card iframe{margin-top:10px}
+.app .hk-menu .who{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .app .pulse9,.app .cal9,.app .gantt9{padding:12px}
+ .days9{display:flex;flex-direction:column}
+ .days9>b,.days9>div:empty{display:none}
+ .days9>div{display:flex;align-items:center;min-height:36px;flex-wrap:wrap}
+ .days9 .event9{width:calc(100% - 40px);margin-left:auto;font-size:13px}
+ .days9>div>button:first-child{width:38px}
+ .gantt9 button{grid-template-columns:1fr 1fr}
+ .gantt9 button span{grid-column:1/-1}
+ .tiles9{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .tiles9 button{padding:10px 7px;font-size:12px;gap:5px}
+ .tiles9 i{font-size:16px}
+ .app .line9>.inp{min-width:0}
+ .app .top-actions{gap:5px}
+ #allApps{padding:3px;width:32px}
+}
+#toasts,#toasts .toast{pointer-events:none}#toasts button{pointer-events:auto}
+
+/* Jampack Classic contact and file views, scoped to PIH */
+.app .contact9-card .user-name {
+  color: #262a2e;
+  font-weight: 500;
+  margin-top: 0.625rem;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  justify-content: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+}
+.app .contact9-card .card-footer {
+  padding: 0;
+  justify-content: center;
+}
+.app .file-compact-card {
+  -moz-transition: background 0.2s ease;
+  -o-transition: background 0.2s ease;
+  -webkit-transition: background 0.2s ease;
+  transition: background 0.2s ease;
+  cursor: pointer;
+}
+.app .file-compact-card .file-name {
+  color: #262a2e;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app .file-compact-card:hover {
+  background: #ebf5f5;
+}
+.app .file-compact-card{cursor:default}.app .file-compact-card .file-name{white-space:normal;overflow-wrap:anywhere}.app .contact9-card .user-contact{text-align:center}.app .contact9-card .user-name{text-align:center;font-weight:700;color:#172f55}.app .contact9-card .card-footer{border-top:1px solid #e4ebf6;padding-top:14px}.app .contact9-card .user-email{color:#3155dc}.app #drawerBody .line9 button{min-width:44px}
+.guide9{display:grid;gap:8px}.guide9 button{white-space:normal;justify-content:flex-start;text-align:left}.answer9{background:#eef4ff;line-height:1.6;border-radius:14px;padding:12px 20px;margin-top:18px}.answer9:empty{display:none}

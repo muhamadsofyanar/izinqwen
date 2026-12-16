@@ -1,0 +1,13 @@
+node_modules/
+data/
+storage/
+backups/
+persist/
+.env
+.env.*
+!.env.example
+*.key
+*.db*
+*.sqlite*
+*.log
+*.zip
