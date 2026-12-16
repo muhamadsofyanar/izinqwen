@@ -1,0 +1,11 @@
+# Impor konten V14
+Untuk aplikasi V13 yang aktif, buat cadangan dan pastikan volume /persist sudah terpasang. Ekstrak patch dan unggah isinya ke root repositori GitHub. Pertahankan struktur public/js dan server. Commit, deploy di Coolify dengan volume dan ENV yang sama, lalu muat ulang browser dengan Ctrl+Shift+R. Jangan upload workbook ke GitHub.
+
+Masuk sebagai owner. Buka Website atau Layanan & Harga, lalu buka Impor Excel · Layanan dan landing page. Pilih PIH-Isi-Awal.xlsx dan centang kedua bagian. Klik Pratinjau. Periksa harga, kode dan status. Klik Impor sekarang hanya jika siap menerbitkan layanan dan konten berstatus tayang. Sebagian harga berasal dari katalog lama, periksa kembali sebelum digunakan. Angka HPP dan durasi simulasi tidak disalin. Semua konten awal bertanda tayang. Isi HPP dan durasi yang Anda ketahui bila perlu.
+
+## Format
+- Maksimal 3 MB, 500 baris per lembar. Pertahankan baris judul dan nama tab. Gunakan teks dan angka biasa tanpa rumus.
+- Layanan memakai kode unik, kategori, nama serta tiga harga bulat positif dengan mitra ≤ minimum ≤ publik. Kosongkan ketiganya untuk penawaran. Kolom hpp dan hari bersifat opsional. Pilihan alur adalah pt, cv, yayasan, ringkas. Syarat tersedia dalam pilihan badan, pajak, brief dan kosong. Populer 1 untuk maksimal enam layanan. Pilihan populer tersimpan dipertahankan. Layanan baru langsung aktif.
+- Website mendukung jenis Beranda, Profil, SEO, Alur, FAQ, Artikel, Proyek, Paket, Testimoni dan Wilayah. Gunakan tayang 1 untuk publik atau 0 untuk draf. Proyek dan Paket membutuhkan kode layanan aktif. Impor konten berupa teks. Unggah gambar melalui editor Website. Judul dan isi Beranda mengatur judul dan pengantar halaman utama. Desain, navigasi serta logo tetap memakai templat aplikasi.
+- Impor hanya menambah. Layanan yang kodenya sudah ada dilewati, termasuk yang diarsipkan. Beranda, Profil dan SEO dikenali dari jenis dan kode. Konten lain dikenali dari jenis, kode dan judul. Untuk mengganti konten atau harga lama gunakan Edit. Judul yang diganti bisa dianggap baris baru. Periksa hasil pratinjau.
+- Satu baris tidak valid membatalkan seluruh proses. Setelah impor, cek beranda melalui tab privat. FAQ, Alur dan Artikel publik dari CMS menggantikan bagian bawaan masing-masing saat tersedia.

@@ -25,6 +25,7 @@ const catalog = () =>
     )
     .all();
 const kinds = [
+  "Beranda","Alur",
   "Proyek",
   "Testimoni",
   "Artikel",
@@ -117,6 +118,7 @@ function save(x) {
     );
 }
 module.exports = (app) => {
+  require("./import14")(app,list,save);
   const admin = requireRole("owner", "admin");
   app.get("/identitas-logo", (req, res) => {
     const logo = list().find((x) => x.kind === "Logo" && x.images);

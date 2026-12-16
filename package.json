@@ -1,6 +1,6 @@
 {
   "name": "izinhukum",
-  "version": "13.0.0",
+  "version": "14.0.0",
   "private": true,
   "description": "Platform manajemen bisnis terintegrasi IzinHukum \u2014 publik, admin, klien, mitra",
   "main": "server/index.js",

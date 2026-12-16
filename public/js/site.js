@@ -317,8 +317,8 @@ function renderServices() {
       duration(s);
     $("#start").href = "#detail";
     $("#start").textContent = "Pilih paket →";
-    $(".hero .outline").href = "#syarat";
-    $(".hero .outline").textContent = "Cek syarat";
+    $(".hero .outline:last-child").href = "#syarat";
+    $(".hero .outline:last-child").textContent = "Cek syarat";
     select.value = rootCode(s);
     $("#layanan").hidden = true;
     $("#planner").hidden = false;
@@ -382,7 +382,7 @@ function renderServices() {
         ".",
     );
   $(".mobileWA").href = $(".chat").href = $("#waTop").href;
-  if (!current) $(".hero .outline").href = $("#waTop").href;
+  if (!current) $(".hero .outline:last-child").href = $("#waTop").href;
   if (current) {
     $('.nav-links a[href="#detail"]').textContent = "Paket";
     $("#profile").hidden = true;
@@ -625,15 +625,25 @@ Promise.all(
     SERVICES = data;
     WEB = web;
     BRAND.phone = web.phone;
+    const hero=web.rows.find(x=>x.kind==='Beranda');
+    if(hero&&location.pathname==='/'){
+      $('.hero h1').textContent=hero.title;
+      $('.hero .intro').textContent=hero.result;
+    }
+    const steps=web.rows.filter(x=>x.kind==='Alur');
+    if(steps.length)ALUR.splice(0,ALUR.length,...steps.map(x=>[esc(x.title),esc(x.result)]));
+    const customFaq=web.rows.some(x=>x.kind==='FAQ'&&!x.code);
+    if(customFaq)FAQ.length=0;
+    if(web.rows.some(x=>x.kind==='Artikel'))$('.edu-grid').replaceChildren();
     const s = data.find((x) => url(x) === location.pathname);
-    if (s)
-      FAQ.splice(0, 1, [
+    if (s&&!customFaq)
+      FAQ.splice(0, FAQ.length?1:0, [
         "Berapa lama proses " + esc(s.name) + "?",
         duration(s) + " setelah berkas lengkap, mengikuti jadwal instansi.",
       ]);
     web.rows
       .filter((x) => x.kind === "FAQ" && (!x.code || x.code === s?.code))
-      .forEach((x) => FAQ.unshift([esc(x.title), esc(x.result)]));
+      .reverse().forEach((x) => FAQ.unshift([esc(x.title), esc(x.result)]));
     renderStatic();
     renderServices();
     if(!data.length){

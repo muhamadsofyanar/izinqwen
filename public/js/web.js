@@ -1,6 +1,7 @@
 "use strict";
 function decoratePortal(v) {
   const area = ROUTE.page;
+  if(BOOT.user.role==="owner" && ["services","website"].includes(area))mount14(v);
   if (["dashboard", "m-home", "c-home"].includes(area)) {
     const header = v.querySelector(".page-head");
     if (header) {
@@ -69,6 +70,7 @@ async function excel() {
 PAGES.website = async (v) => {
   const d = await api("/api/web");
   const kinds = [
+    "Beranda","Alur",
     "Proyek",
     "Paket",
     "Testimoni",

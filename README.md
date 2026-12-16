@@ -1,6 +1,10 @@
-# Praktisi Izin Hukum V13 • Instalasi baru
+# Praktisi Izin Hukum V14 • Instalasi baru
 
 Paket ini untuk instalasi baru dengan SQLite dan satu container. Tidak ada database, transaksi, akun bawaan, berkas pelanggan, portofolio atau daftar harga. Pada instalasi pertama sistem membuat satu owner dari konfigurasi dan pengaturan dasar. Nama merek, logo, teks situs, FAQ serta alur kerja tetap tersedia. Periksa isi situs sebelum mempromosikannya.
+
+**Domain** https://izinhukum.com · **Login owner** https://izinhukum.com/login?portal=tim
+
+Isi OWNER_PASSWORD hanya di Coolify. BRAND_ADDRESS boleh kosong.
 
 ## 1. Upload manual ke GitHub
 
@@ -21,7 +25,7 @@ Paket ini untuk instalasi baru dengan SQLite dan satu container. Tidak ada datab
 | Base Directory | / |
 | Dockerfile Location | /Dockerfile |
 | Ports Exposes | 3000 |
-| Domains | URL HTTPS domain Anda, tanpa :3000 |
+| Domains | https://izinhukum.com |
 | Health check | GET /healthz pada port 3000, status 200 |
 | Replicas | 1 |
 
@@ -34,12 +38,12 @@ Satu volume menyimpan database di /persist/data, unggahan di /persist/storage da
 Isi variabel berikut di Coolify sebagai **runtime**. Matikan **Build Variable** untuk rahasia. Jangan menyimpan kata sandi di GitHub, Dockerfile atau log. Gunakan mode literal bila nilainya mengandung karakter khusus.
 
 ```dotenv
-OWNER_EMAIL=
+OWNER_EMAIL=admin@izinhukum.com
 OWNER_PASSWORD=
 OWNER_NAME=Pemilik
-BRAND_PHONE=
-PUBLIC_URL=
-BRAND_EMAIL=
+BRAND_PHONE=6289670177249
+PUBLIC_URL=https://izinhukum.com
+BRAND_EMAIL=admin@izinhukum.com
 BRAND_ADDRESS=
 REGISTRATION_ENABLED=true
 MAX_UPLOAD_MB=15
