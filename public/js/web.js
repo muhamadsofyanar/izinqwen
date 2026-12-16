@@ -1,4 +1,8 @@
 "use strict";
+PAGES.impor=async v=>{
+ v.innerHTML=head('Impor Excel','Layanan, harga dan konten website · V14.1','<a class="btn ghost sm" href="/impor.html">Buka halaman terpisah</a>');
+ mount14(v);
+};
 function decoratePortal(v) {
   const area = ROUTE.page;
   if(BOOT.user.role==="owner" && ["services","website"].includes(area))mount14(v);
@@ -89,7 +93,7 @@ PAGES.website = async (v) => {
     ) +
     `<div class="kpis">${d.counts.map((x) => `<div class="kpi"><small>${esc(x.key)}</small><b>${x.n}</b></div>`).join("")}</div>
  <div class="card"><p>Angka menunjukkan permintaan halaman dan lead tersimpan sejak V4, termasuk kunjungan berulang.</p>
- <div class="cmsrow"><button class="btn gold sm" id="addContent">+ Konten baru</button><button class="btn ghost sm" id="template">Unduh format Excel</button><label>Impor proyek ke draf <input type="file" id="import" accept=".xlsx"></label></div>
+ <div class="cmsrow"><button class="btn gold sm" id="addContent">+ Konten baru</button><button class="btn ghost sm" id="template">Unduh format Excel</button><label>Khusus portofolio proyek (draf) <input type="file" id="import" accept=".xlsx"></label></div>
  <div id="editor"></div>
  <input class="cmsquery" placeholder="Cari jenis, judul, wilayah, layanan atau tahun" aria-label="Cari konten"><div id="records"></div><button class="btn ghost sm" id="nextRows">Tampilkan lagi</button></div>`;
   let limit = 20;

@@ -1,0 +1,26 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Impor Excel | Praktisi Izin Hukum</title><link rel="stylesheet" href="/css/styles.css">
+<style>body{background:#f2f6f7;color:#173c42;font:16px/1.6 system-ui;overflow:auto}main{max-width:950px;padding:4vh 5vw;margin:auto}a{color:#07665f;font-weight:650}h1{font-size:30px;margin:20px 0 6px}.cmsrow,nav{display:flex;flex-wrap:wrap;align-items:center;gap:16px}input[type=file]{width:100%;padding:18px;border:1px dashed #598482;border-radius:10px}details p{margin:14px 0}.card{padding:20px;background:white;border-radius:14px}summary{color:#115e59}#status{margin:14px 0}</style></head>
+<body><main><nav><a href="/app#/admin/dashboard">Dashboard</a><a href="/app#/admin/services">Layanan & Harga</a><a href="/app#/admin/website">Website</a></nav>
+<div id="host"><div class="page-head"><h1>Impor Excel · V14.1</h1></div></div>
+<p id="status" role="status">Memeriksa akses…</p><a href="/login?portal=tim" id="login">Masuk sebagai owner</a></main>
+<script src="/js/import14.js?v=141"></script><script>
+const statusBox=document.querySelector('#status'),host=document.querySelector('#host');
+function esc(x){const el=document.createElement('span');el.textContent=String(x);return el.innerHTML}
+function ok(m){statusBox.textContent=m}
+function err(e){ok(e.message)}
+function render(){host.querySelector('details')?.remove();mount14(host)}
+async function excel(){
+ if(window.ExcelJS)return;
+ await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='/vendor/exceljs.min.js';s.onload=resolve;s.onerror=()=>reject(Error('Pustaka Excel gagal dimuat.'));document.head.append(s)});
+}
+async function api(url,opts={}){
+ const r=await fetch(url,{method:opts.method||'GET',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(opts.body)});
+ if(r.status===404)throw Error('Modul impor belum terpasang di server. Periksa file server/web.js dan server/import14.js.');
+ const d=await r.json();if(!r.ok)throw Error(d.error||'Permintaan gagal');return d;
+}
+api('/api/me').then(({user})=>{
+ if(user?.role!=='owner')return ok(user?'Akses impor hanya tersedia untuk owner.':'Masuk sebagai owner lalu buka kembali halaman ini.');
+ document.querySelector('#login').hidden=true;ok('');render();
+}).catch(err);
+</script></body></html>

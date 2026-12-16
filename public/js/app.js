@@ -2,7 +2,7 @@
 const { $, esc, money, short, dt, dtt, api, ok, err, warn, drawer, closeDrawer, formDrawer, readForm, validForm, table, chip, bars, donut, spark, progress, initials } = U;
 let BOOT = null, ROUTE = { page: '', id: null }, CACHE = {};
 
-const MENU = { board: ["▥","Papan kerja","Operasional"], website: ['▦','Website','Kendali'],
+const MENU = { impor:["⇧","Impor Excel","Operasional"], board: ["▥","Papan kerja","Operasional"], website: ['▦','Website','Kendali'],
   dashboard: ['◈', 'Ringkasan', 'Operasional'], leads: ['◉', 'CRM / Lead', 'Operasional'], clients: ['◎', 'Klien & Badan Hukum', 'Operasional'],
   orders: ['▤', 'Pesanan', 'Operasional'], documents: ['▣', 'Dokumen', 'Operasional'], tickets: ['✉', 'Bantuan', 'Operasional'],
   invoices: ['▦', 'Invoice', 'Keuangan'], payments: ['◍', 'Pembayaran', 'Keuangan'], finance: ['◐', 'Biaya & Jurnal', 'Keuangan'], reports: ['◑', 'Laporan', 'Keuangan'],
@@ -17,6 +17,7 @@ const ROLE_LABEL = { owner: 'Owner / Pemilik', admin: 'Administrator', ops: 'Sta
 
 function go(page, id) { location.hash = `#/${BOOT.user.role === 'klien' ? 'klien' : BOOT.user.role === 'mitra' ? 'mitra' : 'admin'}/${page.replace(/^[cm]-/, '')}${id ? '/' + id : ''}`; }
 function parseHash() {
+  if(BOOT.user.role==='owner'&&!BOOT.menus.includes('impor'))BOOT.menus.splice(1,0,'impor');
   const h = location.hash.replace(/^#\/?/, '').split('/');
   const area = h[0] || 'admin'; let page = h[1] || '';
   const pre = area === 'klien' ? 'c-' : area === 'mitra' ? 'm-' : '';
@@ -25,7 +26,7 @@ function parseHash() {
   if (!MENU[page] || !BOOT.menus.includes(page)) page = BOOT.menus[0];
   return { page, id: h[2] || null };
 }
-const navIcons = {'board': 'columns', 'website': 'globe', 'dashboard': 'th-large', 'leads': 'bullseye', 'clients': 'building', 'orders': 'briefcase', 'documents': 'folder-open', 'tickets': 'comments', 'invoices': 'file-invoice', 'payments': 'credit-card', 'finance': 'wallet', 'reports': 'chart-bar', 'partners': 'handshake', 'vendors': 'balance-scale', 'services': 'tags', 'users': 'users', 'audit': 'history', 'settings': 'cog', 'home': 'th-large', 'billing': 'file-invoice', 'help': 'comments', 'catalog': 'tags', 'submit': 'plus-circle'};
+const navIcons = {impor:'file-excel','board': 'columns', 'website': 'globe', 'dashboard': 'th-large', 'leads': 'bullseye', 'clients': 'building', 'orders': 'briefcase', 'documents': 'folder-open', 'tickets': 'comments', 'invoices': 'file-invoice', 'payments': 'credit-card', 'finance': 'wallet', 'reports': 'chart-bar', 'partners': 'handshake', 'vendors': 'balance-scale', 'services': 'tags', 'users': 'users', 'audit': 'history', 'settings': 'cog', 'home': 'th-large', 'billing': 'file-invoice', 'help': 'comments', 'catalog': 'tags', 'submit': 'plus-circle'};
 const fold = $('#fold');
 function setCompact(on) {
   $('#shell').classList.toggle('compact',on);
