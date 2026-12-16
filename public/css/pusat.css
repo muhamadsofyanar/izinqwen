@@ -1,0 +1,133 @@
+@font-face {
+  font-family: Montserrat;
+  src: url(/brand/Montserrat_400Regular.ttf);
+}
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: #132948;
+  font:
+    15px/1.55 Montserrat,
+    Arial,
+    sans-serif;
+}
+header {
+  background: #122b47;
+  color: white;
+}
+header div,
+main {
+  width: min(1080px, 92%);
+  margin: auto;
+  padding: 22px 0;
+}
+header div,
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header div {
+  justify-content: space-between;
+}
+header a {
+  color: white;
+}
+a {
+  color: #075782;
+}
+main {
+  padding-top: 44px;
+}
+small {
+  letter-spacing: 2px;
+  color: #88642e;
+}
+h1 {
+  font: normal clamp(34px, 5vw, 52px) Georgia;
+  margin: 6px 0 24px;
+}
+h2 {
+  font-size: 21px;
+  margin-top: 0;
+}
+article {
+  padding: clamp(16px, 3vw, 32px);
+  background: white;
+  border: 1px solid #dde4eb;
+  border-radius: 14px;
+  margin: 16px 0;
+  overflow: auto;
+}
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  border: 1px solid #becbd6;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: white;
+  color: inherit;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+input:not([type='checkbox']),
+select,
+textarea {
+  width: 100%;
+  display: block;
+  margin-top: 5px;
+}
+textarea {
+  min-height: 110px;
+}
+button {
+  cursor: pointer;
+  background: #15365b;
+  color: white;
+  border: none;
+}
+button:hover,
+nav button.active {
+  background: #eac27c;
+  color: #142d48;
+}
+nav button {
+  background: #e2e9ef;
+  color: #15365b;
+}
+label {
+  display: block;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+  gap: 0 22px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 12px 9px;
+  border-bottom: 1px solid #e2e7ef;
+  text-align: left;
+  white-space: nowrap;
+}
+th {
+  color: #49627d;
+}
+#status:not(:empty) {
+  position: sticky;
+  top: 8px;
+  background: #ffedc9;
+  padding: 12px;
+  z-index: 2;
+  border-radius: 8px;
+}

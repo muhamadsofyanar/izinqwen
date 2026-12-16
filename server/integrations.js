@@ -37,11 +37,11 @@ async function request(url,headers,body){
   if(!r.ok) throw Error('Provider');
   return r.json();
 }
-async function send(name,c,target,title,uid){
+async function send(name,c,target,title,uid,custom){
   const id=db.prepare("INSERT INTO deliveries(channel,uid,state,at) VALUES(?,?,'proses',?)").run(name,uid,now()).lastInsertRowid;
   let state='gagal';
   try{
-    const msg=title+'. Silakan masuk ke portal PIH untuk melihat detail.';
+    const msg=custom||title+'. Silakan masuk ke portal PIH untuk melihat detail.';
     let r;
     if(name==='mailketing'){
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)) throw Error();
@@ -157,6 +157,7 @@ function routes(r){
         return res.status(409).json({error:'Masih ada pembayaran live terbuka. Periksa transaksi sebelum mengganti kunci.'});
     }
     if(n==='mailketing'){
+      if(!c.enabled&&db.prepare('SELECT 1 FROM v15_account a JOIN users u ON a.uid=u.id WHERE a.second=1 AND u.active=1').get())return res.status(409).json({error:'Nonaktifkan 2FA pengguna sebelum mematikan email.'});
       c.sender=b.sender?.trim();c.email=b.email?.trim();
       if(c.enabled && (!c.sender || !c.email?.includes('@')))return res.status(400).json({error:'Isi nama dan email pengirim.'});
     }
@@ -172,4 +173,4 @@ function routes(r){
   }));
   r.post('/checkout/:id',L.requireRole('klien','mitra'),safe(checkout));
 }
-module.exports={routes,hook:safe(hook),dispatch,mode};
+module.exports={config,send,routes,hook:safe(hook),dispatch,mode};

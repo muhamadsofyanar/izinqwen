@@ -190,7 +190,10 @@ module.exports = (app) => {
     }
   });
   app.delete("/api/web/:id", admin, (req, res) => {
-    db.prepare("DELETE FROM web_content WHERE id=?").run(req.params.id);
+    db.transaction(()=>{
+      db.prepare("INSERT INTO v15_webtrash(original,body,at) SELECT id,body,? FROM web_content WHERE id=?").run(now(),req.params.id);
+      db.prepare("DELETE FROM web_content WHERE id=?").run(req.params.id);
+    })();
     audit(req, "delete", "web_content", req.params.id, {});
     res.json({ ok: true });
   });
@@ -343,6 +346,6 @@ module.exports = (app) => {
           /<p class="intro">.*?<\/p>/,
           () => '<p class="intro">' + safe(desc) + "</p>",
         );
-    res.send(html);
+    res.send(require('./v15').decorate(html,item));
   });
 };

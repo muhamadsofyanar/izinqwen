@@ -1,0 +1,13 @@
+{
+  "name": "IzinHukum",
+  "short_name": "IzinHukum",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#132948",
+  "icons": [
+    { "src": "/brand/ih192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/ih512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

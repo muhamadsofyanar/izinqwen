@@ -56,8 +56,8 @@ function remind(){
 function archive(files){
   const blocks=[],directory=[];let offset=0;
   for(const f of files){
-    const name=Buffer.from(f.id+'-'+f.title.replace(/[^\p{L}\p{N} _-]/gu,'_').slice(0,100)+path.extname(f.path));
-    const data=fs.readFileSync(f.path),h=Buffer.alloc(30),d=Buffer.alloc(46);
+    const name=f.entry?Buffer.from(f.entry):Buffer.from(f.id+'-'+f.title.replace(/[^\p{L}\p{N} _-]/gu,'_').slice(0,100)+path.extname(f.path));
+    const data=f.entry?Buffer.from(f.content):fs.readFileSync(f.path),h=Buffer.alloc(30),d=Buffer.alloc(46);
     h.writeUInt32LE(0x04034b50); h.writeUInt16LE(20,4);h.writeUInt16LE(2048,6);h.writeUInt16LE(33,12);
     h.writeUInt32LE(crc32(data),14);h.writeUInt32LE(data.length,18);h.writeUInt32LE(data.length,22);h.writeUInt16LE(name.length,26);
     d.writeUInt32LE(0x02014b50);d.writeUInt16LE(20,4);h.copy(d,6,4,30);d.writeUInt32LE(offset,42);
@@ -112,3 +112,4 @@ module.exports=(r,wrap)=>{
   tick();setInterval(tick,3600000).unref();
 };
 module.exports.required=required;
+module.exports.archive=archive;

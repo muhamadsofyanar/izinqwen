@@ -1,11 +1,19 @@
-# Impor konten V14
-Untuk aplikasi V13 yang aktif, buat cadangan dan pastikan volume /persist sudah terpasang. Ekstrak patch dan unggah isinya ke root repositori GitHub. Pertahankan struktur public/js dan server. Commit, deploy di Coolify dengan volume dan ENV yang sama, lalu muat ulang browser dengan Ctrl+Shift+R. Jangan upload workbook ke GitHub.
+# Impor dan ekspor V15
 
-Masuk sebagai owner. Buka Website atau Layanan & Harga, lalu buka Impor Excel · Layanan dan landing page. Pilih PIH-Isi-Awal.xlsx dan centang kedua bagian. Klik Pratinjau. Periksa harga, kode dan status. Klik Impor sekarang hanya jika siap menerbitkan layanan dan konten berstatus tayang. Sebagian harga berasal dari katalog lama, periksa kembali sebelum digunakan. Angka HPP dan durasi simulasi tidak disalin. Semua konten awal bertanda tayang. Isi HPP dan durasi yang Anda ketahui bila perlu.
+Gunakan templates/Template-V15.xlsx atau salah satu dari tujuh CSV UTF-8. Template kosong, baris pertama wajib dipertahankan. Di /pusat#files pilih modul, unggah berkas, lalu konfirmasi setelah memeriksa data. Pilihan format Excel/CSV menentukan format unduhan. Sistem mengambil lembar bernama sesuai modul atau lembar pertama. Untuk memasukkan dua lembar Layanan dan Website sekaligus, gunakan menu impor lama pada Website.
 
-## Format
-- Maksimal 3 MB, 500 baris per lembar. Pertahankan baris judul dan nama tab. Gunakan teks dan angka biasa tanpa rumus.
-- Layanan memakai kode unik, kategori, nama serta tiga harga bulat positif dengan mitra ≤ minimum ≤ publik. Kosongkan ketiganya untuk penawaran. Kolom hpp dan hari bersifat opsional. Pilihan alur adalah pt, cv, yayasan, ringkas. Syarat tersedia dalam pilihan badan, pajak, brief dan kosong. Populer 1 untuk maksimal enam layanan. Pilihan populer tersimpan dipertahankan. Layanan baru langsung aktif.
-- Website mendukung jenis Beranda, Profil, SEO, Alur, FAQ, Artikel, Proyek, Paket, Testimoni dan Wilayah. Gunakan tayang 1 untuk publik atau 0 untuk draf. Proyek dan Paket membutuhkan kode layanan aktif. Impor konten berupa teks. Unggah gambar melalui editor Website. Judul dan isi Beranda mengatur judul dan pengantar halaman utama. Desain, navigasi serta logo tetap memakai templat aplikasi.
-- Impor hanya menambah. Layanan yang kodenya sudah ada dilewati, termasuk yang diarsipkan. Beranda, Profil dan SEO dikenali dari jenis dan kode. Konten lain dikenali dari jenis, kode dan judul. Untuk mengganti konten atau harga lama gunakan Edit. Judul yang diganti bisa dianggap baris baru. Periksa hasil pratinjau.
-- Satu baris tidak valid membatalkan seluruh proses. Setelah impor, cek beranda melalui tab privat. FAQ, Alur dan Artikel publik dari CMS menggantikan bagian bawaan masing-masing saat tersedia.
+Maksimum 3 MB dan 500 baris data per lembar, dengan batas tambahan payload JSON server 2 MB. Gunakan teks dan angka biasa tanpa formula. CSV memakai koma, tanda kutip ganda dan penggandaan tanda kutip di dalam teks. Simpan nomor telepon dan kode sebagai teks. Uji pada salinan data terlebih dahulu.
+
+| Lembar | Aturan |
+|---|---|
+| Layanan | kode unik 2–40 karakter, nama dan kategori wajib. publik ≥ minimum ≥ mitra, semua bulat positif atau ketiganya kosong. alur dapat diisi pt, cv, yayasan, ringkas. syarat dapat diisi badan, pajak, brief, kosong. populer 0 atau 1, maksimal enam. |
+| Website | jenis, judul dan isi wajib. tayang 0 untuk draf, 1 untuk publik. Kode layanan aktif wajib untuk Paket dan Proyek. Unggah gambar di CMS. |
+| Klien | code dan name wajib. Nomor dan email divalidasi bila ada. |
+| Mitra | code dan name wajib. tier Silver, Gold atau Platinum. model reseller atau komisi. |
+| Vendor | name wajib dan unik pada impor. |
+| Prospek | name wajib dan unik pada impor. Status awal lead_baru. |
+| Harga tingkat | code layanan aktif, tier dan price bulat positif sampai harga minimum. Mengganti tarif pada pasangan kode dan tingkat yang sama. |
+
+Impor tambahan selain Layanan dan Website mengikuti keputusan MIGRASI di Pengaturan Owner. Validasi server dan transaksi membatalkan seluruh batch jika terdapat kesalahan. Layanan dan Website menerapkan pratinjau dan melewati entri lama. Modul master lain menolak duplikat. Impor profil tidak membuat akun atau kata sandi.
+
+Ekspor layanan dengan alur atau checklist yang tidak sama dengan preset ditandai khusus. Petakan kembali ke preset sebelum impor. Berkas Excel/CSV tidak menggantikan backup. Pesanan, dokumen, invoice, pembayaran dan pengeluaran tersedia untuk ekspor. Masukkan transaksi dan file melalui alur asli agar otorisasi, jurnal, status dan relasi terjaga. Jangan bagikan ekspor yang berisi informasi pribadi.

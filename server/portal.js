@@ -74,11 +74,11 @@ r.get('/partner/home', L.requireRole('mitra'), wrap((req, res) => {
     payments: db.prepare('SELECT id,code,amount,paid_at,status FROM payments WHERE partner_id=? ORDER BY id DESC').all(pid),
     active: orders.filter(o => ['confirmed', 'in_progress', 'on_hold'].includes(o.status)).length,
     done: orders.filter(o => o.status === 'completed').length,
-    commissionEnabled: L.can(req.user, 'x') });
+    commissionEnabled: require('./db').isApproved('T5.20') && partner.model==='komisi' });
 }));
 r.get('/partner/catalog', L.requireRole('mitra'), wrap((req, res) => {
-  const rows = db.prepare(`SELECT s.id, s.code, s.name, s.category, s.duration_days, s.description, s.price public_price, s.rate_note,s.minimum,COALESCE(pp.price,s.partner_default) partner_price
-    FROM services s LEFT JOIN partner_prices pp ON pp.service_id=s.id AND pp.partner_id=? WHERE s.archived=0 AND s.active=1 ORDER BY s.price IS NULL,s.sequence`).all(req.user.partner_id);
+  const rows = db.prepare(`SELECT s.id, s.code, s.name, s.category, s.duration_days, s.description, s.price public_price, s.rate_note,s.minimum,COALESCE(pp.price,(SELECT v.price FROM v15_prices v JOIN partners p ON p.tier=v.tier COLLATE NOCASE WHERE p.id=? AND v.service=s.id),s.partner_default) partner_price
+    FROM services s LEFT JOIN partner_prices pp ON pp.service_id=s.id AND pp.partner_id=? WHERE s.archived=0 AND s.active=1 ORDER BY s.price IS NULL,s.sequence`).all(req.user.partner_id,req.user.partner_id);
   res.json(rows.map(x => ({ ...x, partner_price: x.public_price==null?null:(x.partner_price ?? x.public_price) })));
 }));
 r.get('/partner/orders/:id', L.requireRole('mitra'), wrap((req, res) => {
@@ -95,7 +95,7 @@ r.post('/partner/orders', L.requireRole('mitra'), wrap((req, res) => {
   const s = db.prepare('SELECT * FROM services WHERE archived=0 AND active=1 AND id=?').get(b.service_id);
   if(!s||s.price==null)return res.status(400).json({error:'Minta penawaran admin untuk paket ini.'});
   const pp = db.prepare('SELECT price FROM partner_prices WHERE partner_id=? AND service_id=?').get(pid, s.id);
-  const price = pp ? pp.price : (s.partner_default??s.price);
+  const price = require('./v15').price(pid,s);
   let client = db.prepare('SELECT * FROM clients WHERE phone=? AND archived=0').get(b.client_phone);
   let merged = false;
   if (client) merged = true;

@@ -1,4 +1,5 @@
 'use strict';
+delete process.env.RESTORE_FROM;
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pih-check-'));
 const password=crypto.randomBytes(24).toString('hex');

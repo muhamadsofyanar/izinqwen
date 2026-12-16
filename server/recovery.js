@@ -19,6 +19,7 @@ module.exports=app=>{
   if(!user)return res.status(400).json({error:'Kode salah atau kedaluwarsa.'});
   db.transaction(()=>{
    db.prepare('UPDATE users SET pass=? WHERE id=?').run(bcrypt.hashSync(password,12),user.uid);
+   db.prepare('DELETE FROM v15_codes WHERE uid=?').run(user.uid);
    db.prepare('DELETE FROM sessions WHERE user_id=?').run(user.uid);
    db.prepare('DELETE FROM recovery9 WHERE uid=?').run(user.uid);
    L.audit(req,'reset_password','users',user.uid,{});

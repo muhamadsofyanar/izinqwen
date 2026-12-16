@@ -32,7 +32,8 @@
       <button type="button" class="minor9" id="show9">Tampilkan kata sandi</button>
       <div class="err" id="err" hidden></div>
       <button class="btn gold full" type="submit" id="submit">Masuk</button>
-      <details><summary>Lupa kata sandi?</summary><p>Hubungi pengelola untuk verifikasi identitas. Kode dari pemilik berlaku sekali selama 15 menit.</p>
+      <label>Kode 2FA jika aktif<input id="otp15" inputmode="numeric" autocomplete="one-time-code" placeholder="Kosongkan saat meminta kode"></label>
+      <details><summary>Lupa kata sandi?</summary><button type="button" id="forgot15" class="btn ghost sm">Kirim kode ke email</button><p>Hubungi pengelola untuk verifikasi identitas. Kode dari pemilik berlaku sekali selama 15 menit.</p>
       <label>Kode pemulihan<input id="token9" autocomplete="off"></label>
       <label>Kata sandi baru<input id="new9" type="password" autocomplete="new-password" placeholder="Minimal 12 karakter"></label>
       <button type="button" class="btn ghost sm" id="recover9">Ganti kata sandi</button><p role="status" id="msg9"></p></details>
@@ -53,6 +54,10 @@ document.querySelector('#show9').onclick=e=>{
  input.type=input.type==='password'?'text':'password';
  e.target.textContent=input.type==='password'?'Tampilkan kata sandi':'Sembunyikan kata sandi';
 };
+document.querySelector('#forgot15').onclick=async()=>{
+ const r=await fetch('/api/v15/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.querySelector('#email').value})});
+ document.querySelector('#msg9').textContent=r.ok?'Jika akun memenuhi syarat dan email aktif, periksa kotak masuk.':'Coba lagi nanti.';
+};
 document.querySelector('#recover9').onclick=async()=>{
  const msg=document.querySelector('#msg9'),token=document.querySelector('#token9'),pass=document.querySelector('#new9');
  try{
@@ -65,7 +70,7 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=document.getElementById('submit'),err=document.getElementById('err');
  btn.disabled=true;btn.textContent='Memeriksa…';err.hidden=true;
  try{
-  const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value,password:password.value})});
+  const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value,password:password.value,otp:document.getElementById("otp15").value.trim()})});
   const d=await r.json();
   if(!r.ok)throw new Error(d.error||'Gagal masuk');
   btn.textContent='Berhasil, mengalihkan…';const next=sessionStorage.getItem('verify')||'';

@@ -5,7 +5,7 @@ const excel14={
 };
 function read14(book,name){
  const sheet=book.getWorksheet(name),cols=excel14[name],out=[];
- if(!sheet)throw Error('Tab '+name+' tidak ditemukan. Pakai PIH-Isi-Awal.xlsx atau hilangkan centang tab yang tidak tersedia.');
+ if(!sheet)throw Error('Tab '+name+' tidak ditemukan. Pakai Template-V15.xlsx atau hilangkan centang tab yang tidak tersedia.');
  if(sheet.rowCount>501||cols.some((k,i)=>sheet.getCell(1,i+1).text.trim()!==k))throw Error(name+' · Gunakan format asli dan maksimal 500 baris.');
  sheet.eachRow((r,n)=>{
   if(n===1)return;
@@ -22,7 +22,7 @@ function read14(book,name){
 function mount14(v){
  const box=document.createElement('details');box.open=true;box.className='card';box.style.marginBottom='16px';
  box.innerHTML=`<summary style="cursor:pointer;font-weight:700">Impor Excel · Layanan dan landing page</summary>
- <p>Pilih PIH-Isi-Awal.xlsx. Unggah satu file .xlsx hingga 3 MB. Kode layanan dan konten yang sudah ada akan dilewati. Periksa harga dan status tayang sebelum menyimpan.</p>
+ <p>Pilih Template-V15.xlsx. Unggah satu file .xlsx hingga 3 MB. Kode layanan dan konten yang sudah ada akan dilewati. Periksa harga dan status tayang sebelum menyimpan.</p>
  <div class="cmsrow"><input aria-label="Pilih Excel" type="file" accept=".xlsx">
  <label><input type="checkbox" checked> Layanan</label><label><input type="checkbox" checked> Website</label>
  <button class="btn gold sm">Pratinjau</button><button class="btn ghost sm">Unduh format kosong</button></div>

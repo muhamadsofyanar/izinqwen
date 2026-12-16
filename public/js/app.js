@@ -261,14 +261,14 @@ async function orderForm(pre = {}) {
       <div class="f"><label>Badan hukum terkait</label><select name="entity_id" class="inp"><option value="">— belum ada / belum ditentukan —</option>${entities.map(e => `<option value="${e.id}">${esc(e.name)} (${esc(e.kind)})</option>`).join('')}</select></div>
       <div class="f"><label>Sumber pesanan</label><select name="partner_id" class="inp"><option value="">Langsung (tanpa mitra)</option>${partners.map(p => `<option value="${p.id}">${esc(p.code)} — ${esc(p.name)} (${esc(p.model)})</option>`).join('')}</select><span class="hint">Model komersial dan harga mengikuti mitra terpilih, dikunci pada pesanan ini.</span></div>
       <div class="f"><label>Item layanan *</label><div id="itemBox" class="mini"></div><button type="button" class="btn ghost sm" id="addItem" style="margin-top:8px">＋ Tambah item</button></div>
-      <div class="f"><label>Target selesai</label><input type="date" name="due_at" class="inp"></div>
+      <div class="f"><label>Voucher untuk harga publik</label><input class="inp" name="voucher"></div><div class="f"><label>Target selesai</label><input type="date" name="due_at" class="inp"></div>
       <div class="f"><label>Catatan internal</label><textarea name="notes" class="inp" rows="2"></textarea></div>
       <div class="m" style="background:var(--panel);border:1px solid var(--dline);border-radius:10px;padding:12px"><b>Total: <span id="sum">Rp0</span></b></div>
     </form>`, `<button class="btn ghost sm" onclick="U.closeDrawer()">Batal</button><button class="btn gold sm" id="dSubmit">Buat Pesanan</button>`);
   const box = $('#itemBox');
   let special=[];
   const source=$('#dForm [name=partner_id]');
-  const currentPrice=s=>source.value?(special.find(i=>i.service_id==s.id)?.price??s.partner_default??s.price):s.price;
+  const currentPrice=s=>source.value?(special.find(i=>i.service_id==s.id)?.price??special.find(i=>i.service_id==s.id)?.tier_price??s.partner_default??s.price):s.price;
   source.onchange=async()=>{
    const id=source.value;$('#dSubmit').disabled=true;
    try{
@@ -294,7 +294,7 @@ async function orderForm(pre = {}) {
     const d = readForm();
     const items = [...box.querySelectorAll('.m')].map(m => ({ service_id: Number(m.querySelector('.svc').value), price: Number(m.querySelector('.price').value) }));
     try {
-      const res = await api('/api/orders', { method: 'POST', body: { client_id: Number(d.client_id), entity_id: d.entity_id ? Number(d.entity_id) : null, partner_id: d.partner_id ? Number(d.partner_id) : null, due_at: d.due_at || null, notes: d.notes, items } });
+      const res = await api('/api/orders', { method: 'POST', body: { client_id: Number(d.client_id), entity_id: d.entity_id ? Number(d.entity_id) : null, partner_id: d.partner_id ? Number(d.partner_id) : null, due_at: d.due_at || null, notes: d.notes, voucher:d.voucher, items } });
       ok('Pesanan ' + res.code + ' dibuat'); closeDrawer(); go('orders', res.id);
     } catch (e) { err(e); }
   };
@@ -709,7 +709,7 @@ function partnerForm(r) {
     { name: 'name', label: 'Nama mitra', required: true },
     { name: 'pic', label: 'Penanggung jawab', half: true }, { name: 'phone', label: 'WhatsApp', half: true },
     { name: 'email', label: 'Email', type: 'email', half: true },
-    { name: 'tier', label: 'Tier', type: 'select', options: ['Gold', 'Silver', 'Bronze'].map(x => ({ v: x, l: x })), half: true },
+    { name: 'tier', label: 'Tier', type: 'select', options: ['Silver','Gold','Platinum','Bronze'].map(x => ({ v: x, l: x })), half: true },
     { name: 'model', label: 'Model komersial', type: 'select', options: [{ v: 'reseller', l: 'Reseller (harga khusus)' }, { v: 'komisi', l: 'Komisi (pengantar)' }], half: true },
     { name: 'credit_limit', label: 'Batas kredit (Rp)', type: 'number', half: true },
     { name: 'status', label: 'Status', type: 'select', options: [{ v: 'active', l: 'Aktif' }, { v: 'suspended', l: 'Dinonaktifkan' }], half: true }

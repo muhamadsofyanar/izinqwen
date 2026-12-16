@@ -322,7 +322,7 @@ function renderServices() {
     select.value = rootCode(s);
     $("#layanan").hidden = true;
     $("#planner").hidden = false;
-    $('.nav-links a[href="#layanan"]').href = "/#layanan";
+    if ($('.nav-links a[href="#layanan"]')) $('.nav-links a[href="#layanan"]').href = "/#layanan";
     $("#alur").hidden = true;
     $("#detail").hidden = false;
     $("#detail").innerHTML =
@@ -368,7 +368,7 @@ function renderServices() {
         "beforebegin",
         `<div class="split"><div><h2>Untuk siapa?</h2><p>${benefits[0]}.</p></div><div><h2>Hasil pengurusan</h2><p>${benefits[1]}. Pastikan cakupan paket dengan admin.</p></div></div>`,
       );
-    $('.nav-links a[href="#alur"]').href = "#detail";
+    if ($('.nav-links a[href="#alur"]')) $('.nav-links a[href="#alur"]').href = "#detail";
     $("#detail").after($("#planner"));
     $("#planner").after($("#kontak"));
   } else if (location.pathname.startsWith("/layanan/")) {
@@ -384,7 +384,7 @@ function renderServices() {
   $(".mobileWA").href = $(".chat").href = $("#waTop").href;
   if (!current) $(".hero .outline:last-child").href = $("#waTop").href;
   if (current) {
-    $('.nav-links a[href="#detail"]').textContent = "Paket";
+    if ($('.nav-links a[href="#detail"]')) $('.nav-links a[href="#detail"]').textContent = "Paket";
     $("#profile").hidden = true;
   }
   enhance(current);
@@ -596,6 +596,7 @@ function enhance(current) {
   };
   const item = WEB.rows.find((x) => location.pathname === "/info/" + x.id);
   if (item) {
+    document.getElementById("seo15")?.remove();
     $(".hero").hidden = true;
     $(".band").hidden = true;
     const story = $("#story");

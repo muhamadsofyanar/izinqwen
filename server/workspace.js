@@ -24,6 +24,7 @@ module.exports=(r,wrap)=>{
     db.transaction(()=>{
       db.prepare('UPDATE users SET name=?,phone=? WHERE id=?').run(name,phone,id);
       if(pass){
+        db.prepare('DELETE FROM v15_codes WHERE uid=?').run(id);
         db.prepare('DELETE FROM recovery9 WHERE uid=?').run(id);
         db.prepare('UPDATE users SET pass=? WHERE id=?').run(bcrypt.hashSync(pass,12),id);
         db.prepare('DELETE FROM sessions WHERE user_id=? AND sid<>?').run(id,req.cookies.ih_sid);

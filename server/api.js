@@ -218,6 +218,8 @@ r.post('/orders', L.requireRole('owner', 'admin', 'ops'), wrap((req, res) => {
   if (!b.items?.length) return res.status(400).json({ error: 'Minimal satu item layanan (D1.2)' });
   const partner = b.partner_id ? db.prepare('SELECT * FROM partners WHERE id=?').get(b.partner_id) : null;
   if (partner && partner.status !== 'active') return res.status(400).json({ error: 'Mitra nonaktif tidak dapat menerima pesanan baru' });
+  const promo=require('./v15').settings();
+  if(b.voucher&&(partner||promo.voucher!==b.voucher||promo.until<today()))return res.status(400).json({error:'Voucher tidak berlaku atau pesanan melalui mitra'});
   let total = 0;
   const priced = b.items.map(it => {
     const s = db.prepare('SELECT * FROM services WHERE id=?').get(it.service_id);
@@ -225,7 +227,11 @@ r.post('/orders', L.requireRole('owner', 'admin', 'ops'), wrap((req, res) => {
     let price = it.price;
     if (price == null) {
       const pp = partner && db.prepare('SELECT price FROM partner_prices WHERE partner_id=? AND service_id=?').get(partner.id, s.id);
-      price = pp ? pp.price : partner ? (s.partner_default??s.price) : s.price;
+      price = pp ? pp.price : partner ? require('./v15').price(partner.id,s) : s.price;
+    }
+    if(b.voucher){
+      if(!s.price||Number(price)!==s.price)return {invalid:true};
+      price=Math.max(s.minimum||1,s.price-Math.floor(s.price*Number(promo.discount)/100));
     }
     if(!Number.isSafeInteger(Number(price))||Number(price)<=0||(!partner&&Number(price)<s.minimum))return {invalid:true};
     total += Number(price);
@@ -249,7 +255,7 @@ r.post('/orders', L.requireRole('owner', 'admin', 'ops'), wrap((req, res) => {
       .run(iid, i + 1, w.name, w.kind, w.grp, i === 0 ? 'active' : 'pending'));
   }
   L.activity(oid, req.user.id, `Pesanan ${code} dibuat dengan ${priced.length} item.`, 'system');
-  L.audit(req, 'create', 'orders', oid, { code, total });
+  L.audit(req, 'create', 'orders', oid, { code, total, voucher:b.voucher||null });
   L.notifyRoles(['owner', 'admin'], 'Pesanan baru', `${code} — ${client.name}`, `#/admin/orders/${oid}`);
   res.json({ id: oid, code });
 }));
@@ -751,6 +757,7 @@ r.put('/users/:id', L.requireRole('owner', 'admin'), wrap((req, res) => {
   if(!target)return res.sendStatus(404);
   if(req.user.role!=='owner'&&[target.role,b.role].some(x=>['owner','admin'].includes(x)))return res.status(403).json({error:'Hanya pemilik dapat mengubah akun pengelola.'});
   if (b.password || b.role || b.active!==undefined) {
+    db.prepare('DELETE FROM v15_codes WHERE uid=?').run(req.params.id);
     db.prepare('DELETE FROM recovery9 WHERE uid=?').run(req.params.id);
     db.prepare('DELETE FROM sessions WHERE user_id=?').run(req.params.id);
   }
@@ -777,7 +784,7 @@ r.get('/settings', L.requireRole('owner', 'admin'), wrap((req, res) => {
   res.json({ settings: all, blockers: blockers(), tax: L.taxConfig(), periods: db.prepare('SELECT * FROM periods').all() });
 }));
 r.post('/settings', L.requireRole('owner'), wrap((req, res) => {
-  for (const [k, v] of Object.entries(req.body.settings || {})) setSetting(k, v);
+  for (const [k, v] of Object.entries(req.body.settings || {})) if(k!=='blockers')setSetting(k, v);
   L.audit(req, 'settings', 'settings', null, req.body.settings); res.json({ ok: true });
 }));
 r.post('/blockers/:id/approve', L.requireRole('owner'), wrap((req, res) => {
@@ -791,7 +798,7 @@ r.post('/blockers/:id/approve', L.requireRole('owner'), wrap((req, res) => {
   res.json({ ok: true, blockers: b });
 }));
 r.get('/partner-prices/:id', admin, wrap((req, res) => {
-  res.json(db.prepare('SELECT s.id service_id, s.name, s.price public_price,s.partner_default, pp.price FROM services s LEFT JOIN partner_prices pp ON pp.service_id=s.id AND pp.partner_id=? WHERE s.active=1 AND s.archived=0 AND s.price IS NOT NULL').all(req.params.id));
+  res.json(db.prepare('SELECT s.id service_id, s.name, s.price public_price,s.partner_default, pp.price,(SELECT v.price FROM v15_prices v JOIN partners p ON p.tier=v.tier COLLATE NOCASE WHERE p.id=? AND v.service=s.id) tier_price FROM services s LEFT JOIN partner_prices pp ON pp.service_id=s.id AND pp.partner_id=? WHERE s.active=1 AND s.archived=0 AND s.price IS NOT NULL').all(req.params.id,req.params.id));
 }));
 r.post('/partner-prices/:id', L.requireRole('owner', 'admin'), wrap((req, res) => {
   if((req.body.prices||[]).some(x=>x.price!=null&&(!Number.isSafeInteger(x.price)||x.price<=0)))return res.status(400).json({error:'Harga khusus harus positif.'});

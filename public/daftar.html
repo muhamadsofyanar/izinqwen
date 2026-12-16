@@ -23,7 +23,7 @@ form.onsubmit=async e=>{
  if(data.password!==repeat){msg.textContent='Kata sandi belum sama.';return}
  button.disabled=true;msg.textContent='Mengirim…';
  try{
-  const res=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const res=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,ref:new URLSearchParams(location.search).get('ref')})});
   if(!res.ok){msg.textContent=(await res.json()).error;return}
   form.reset();form.hidden=true;
   msg.textContent='Jika email belum terdaftar, permohonan akan ditinjau tim kami. Tunggu konfirmasi dari pengelola sebelum masuk. Jika sudah memiliki profil, hubungi tim untuk akses.';

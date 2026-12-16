@@ -5,6 +5,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
+if(process.env.RESTORE_FROM)require('./restore15').bootstrap(process.env.RESTORE_FROM,process.env.DATA_DIR,process.env.STORAGE_DIR);
 const { db, initialize, now, getSetting } = require('./db');
 const L = require('./lib');
 
@@ -48,6 +49,8 @@ app.use((req, res, next) => {
   next();
 });
 
+const v15=require('./v15');
+v15.install(app);
 require('./registration')(app);
 require('./recovery')(app);
 app.post('/api/auth/login', (req, res) => {
@@ -56,11 +59,13 @@ app.post('/api/auth/login', (req, res) => {
   const { email, password } = req.body || {};
   const u = db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(String(email || '').toLowerCase().trim());
   const a = attempts.get(ip) || { n: 0, t: Date.now() };
-  if (!u || !bcrypt.compareSync(String(password || ''), u.pass)) {
+  if (!u || typeof password!=='string'||Buffer.byteLength(password)>72||!bcrypt.compareSync(String(password || ''), u.pass)) {
     attempts.set(ip, { n: a.n + 1, t: a.t });
     L.audit({ ip, user: u ? { id: u.id } : null }, 'login_failed', 'users', u?.id, { email });
     return res.status(401).json({ error: 'Email atau kata sandi salah' });
   }
+  if(v15.settings().maintenance&&u.role!=='owner')return res.status(503).json({error:'Pemeliharaan sedang berlangsung'});
+  if(v15.second(u,req,res)){attempts.set(ip,{n:a.n+1,t:a.t});return}
   attempts.delete(ip);
   const sid = crypto.randomBytes(32).toString('hex');
   db.prepare('INSERT INTO sessions(sid,user_id,expires,created_at) VALUES(?,?,?,?)').run(sid, u.id, Date.now() + 12 * 3600 * 1000, now());
@@ -94,6 +99,7 @@ app.use('/api/portal', (req, res, next) => req.user ? next() : res.status(401).j
 app.use('/api', (req, res, next) => req.user ? next() : res.status(401).json({ error: 'Belum masuk' }), require('./api'));
 
 const PUB = path.join(__dirname, '..', 'public');
+app.get('/sw.js',(req,res)=>res.set('Cache-Control','no-cache').sendFile(path.join(PUB,'sw.js')));
 app.use(express.static(PUB, { extensions: ['html'], maxAge: PROD ? '1h' : 0 }));
 app.get('/app', (req, res) => res.sendFile(path.join(PUB, 'app.html')));
 app.get('/login', (req, res) => res.sendFile(path.join(PUB, 'login.html')));
